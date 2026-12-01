@@ -40,7 +40,7 @@ interface MenuTreeItem extends MenuItem {
 
 const menuTree = computed(() => buildMenuTree(menus.value));
 
-function handleExpandChange(row: MenuTreeItem, expandedRows: MenuTreeItem[]) {
+function handleExpandChange(_row: MenuTreeItem, expandedRows: MenuTreeItem[]) {
   expandedKeys.value = expandedRows.map((item) => item.id);
 }
 

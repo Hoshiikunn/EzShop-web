@@ -11,17 +11,6 @@ interface Spark {
   bornAt: number;
 }
 
-interface Particle {
-  xpct: number;
-  ypct: number;
-  wobbleX: number;
-  wobbleY: number;
-  phase: number;
-  speed: number;
-  size: number;
-  colorIndex: number;
-}
-
 const props = defineProps<{
   pulse: number;
 }>();

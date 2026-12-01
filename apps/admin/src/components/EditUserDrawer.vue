@@ -158,7 +158,7 @@ async function loadUser(userId: UserId) {
       sysUserApi.info(userId),
       needsRoleList
         ? sysRoleApi.list()
-        : Promise.resolve<RoleBriefItem[] | null>(null),
+        : Promise.resolve<RoleListItem[] | null>(null),
     ]);
 
     if (requestToken !== loadUserToken) {
