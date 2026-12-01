@@ -8,6 +8,18 @@ vi.mock('@/utils/token-storage', () => ({
   },
 }));
 
+vi.mock('@/stores/navigation', () => ({
+  useNavigationStore: () => ({
+    ensureNavigation: vi.fn().mockResolvedValue(undefined),
+  }),
+}));
+
+vi.mock('@/stores/permissions', () => ({
+  usePermissionStore: () => ({
+    ensurePermissions: vi.fn().mockResolvedValue(undefined),
+  }),
+}));
+
 const hasValidToken = vi.mocked(tokenStorage.hasValidToken);
 
 describe('router guard', () => {
