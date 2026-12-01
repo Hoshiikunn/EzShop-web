@@ -7,6 +7,7 @@ import type {
   Gender,
   RoleBriefItem,
   RoleId,
+  RoleListItem,
   UserUpdatePayload,
   UserId,
 } from '@/types/api';
