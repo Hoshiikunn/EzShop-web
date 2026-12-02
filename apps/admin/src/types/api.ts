@@ -297,3 +297,21 @@ export interface OperLogPageItem {
   elapsedMs?: number;
   createTime?: string;
 }
+
+export interface OssConfigItem {
+  id: string;
+  configName?: string;
+  configKey?: string;
+  provider?: string;
+  endpoint?: string;
+  region?: string;
+  bucketName?: string;
+  prefix?: string;
+  domain?: string;
+  accessKey?: string;
+  isDefault?: 0 | 1;
+  status?: 0 | 1;
+  remark?: string;
+  createTime?: string;
+  updateTime?: string;
+}

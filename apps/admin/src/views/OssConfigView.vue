@@ -1,0 +1,359 @@
+<script setup lang="ts">
+import { computed, onMounted, ref } from 'vue';
+import { ElMessage } from 'element-plus';
+import { Eye, Info } from 'lucide-vue-next';
+import { sysOssApi } from '@/api/sys-oss';
+import type { OssConfigItem } from '@/types/api';
+import { formatDateTime } from '@/utils/format';
+import { usePermissionStore } from '@/stores/permissions';
+
+const configs = ref<OssConfigItem[]>([]);
+const tableLoading = ref(false);
+const permissionStore = usePermissionStore();
+
+const canQueryOssConfig = computed(() =>
+  permissionStore.hasPermission('sys:oss:config:list'),
+);
+const canViewOssConfigDetail = computed(() =>
+  permissionStore.hasPermission('sys:oss:config:info'),
+);
+
+const detailVisible = ref(false);
+const detailLoading = ref(false);
+const detail = ref<OssConfigItem | null>(null);
+let detailRequestToken = 0;
+
+async function loadConfigs() {
+  if (!canQueryOssConfig.value) {
+    return;
+  }
+
+  tableLoading.value = true;
+
+  try {
+    configs.value = await sysOssApi.list();
+  } catch (error) {
+    ElMessage.error(error instanceof Error ? error.message : 'OSS 配置列表加载失败');
+  } finally {
+    tableLoading.value = false;
+  }
+}
+
+async function openDetail(row: OssConfigItem) {
+  if (!canViewOssConfigDetail.value) {
+    return;
+  }
+
+  const requestToken = ++detailRequestToken;
+  detail.value = null;
+  detailVisible.value = true;
+  detailLoading.value = true;
+
+  try {
+    const detailData = await sysOssApi.info(row.id);
+
+    if (requestToken !== detailRequestToken) {
+      return;
+    }
+
+    detail.value = detailData;
+  } catch (error) {
+    if (requestToken !== detailRequestToken) {
+      return;
+    }
+
+    detail.value = null;
+    detailVisible.value = false;
+    ElMessage.error(error instanceof Error ? error.message : 'OSS 配置详情加载失败');
+  } finally {
+    if (requestToken === detailRequestToken) {
+      detailLoading.value = false;
+    }
+  }
+}
+
+onMounted(() => {
+  void loadConfigs();
+});
+</script>
+
+<template>
+  <section class="oss-config-page">
+    <div class="panel table-panel">
+      <div class="table-header">
+        <h2>OSS 配置列表</h2>
+      </div>
+
+      <el-table
+        v-loading="tableLoading"
+        :data="configs"
+        row-key="id"
+        class="oss-config-table"
+      >
+        <template #empty>
+          <el-empty description="暂无配置" :image-size="72" />
+        </template>
+        <el-table-column prop="id" label="配置 ID" min-width="170" />
+        <el-table-column
+          prop="configName"
+          label="配置名称"
+          min-width="150"
+          show-overflow-tooltip
+        />
+        <el-table-column
+          prop="configKey"
+          label="配置键"
+          min-width="130"
+          show-overflow-tooltip
+        />
+        <el-table-column
+          prop="provider"
+          label="服务商"
+          min-width="110"
+          show-overflow-tooltip
+        />
+        <el-table-column
+          prop="endpoint"
+          label="接入域名"
+          min-width="220"
+          show-overflow-tooltip
+        />
+        <el-table-column prop="region" label="地域" min-width="110" show-overflow-tooltip />
+        <el-table-column
+          prop="bucketName"
+          label="存储桶名称"
+          min-width="150"
+          show-overflow-tooltip
+        />
+        <el-table-column
+          prop="prefix"
+          label="对象键前缀"
+          min-width="130"
+          show-overflow-tooltip
+        />
+        <el-table-column
+          prop="domain"
+          label="访问域名"
+          min-width="220"
+          show-overflow-tooltip
+        />
+        <el-table-column label="是否默认" width="100" align="center">
+          <template #default="{ row }">
+            <el-tag :type="row.isDefault === 1 ? 'primary' : 'info'" effect="light">
+              {{ row.isDefault === 1 ? '是' : '否' }}
+            </el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column label="状态" width="90" align="center">
+          <template #default="{ row }">
+            <el-tag :type="row.status === 1 ? 'success' : 'danger'" effect="light">
+              {{ row.status === 1 ? '启用' : '禁用' }}
+            </el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column prop="createTime" label="创建时间" min-width="170">
+          <template #default="{ row }">
+            {{ formatDateTime(row.createTime) }}
+          </template>
+        </el-table-column>
+        <el-table-column
+          v-if="canViewOssConfigDetail"
+          label="操作"
+          width="110"
+          align="center"
+          header-align="center"
+          fixed="right"
+        >
+          <template #default="{ row }">
+            <button class="table-action" type="button" @click.stop="openDetail(row)">
+              <Eye :size="15" />
+              <span>详情</span>
+            </button>
+          </template>
+        </el-table-column>
+      </el-table>
+    </div>
+
+    <el-drawer v-model="detailVisible" title="OSS 配置详情" size="480px">
+      <div v-loading="detailLoading" class="detail-body">
+        <div v-if="detail" class="detail-section">
+          <div class="section-header">
+            <span class="section-title">
+              <Info :size="14" />
+              配置信息
+            </span>
+          </div>
+          <dl class="detail-list">
+            <div>
+              <dt>配置 ID</dt>
+              <dd>{{ detail.id }}</dd>
+            </div>
+            <div>
+              <dt>配置名称</dt>
+              <dd>{{ detail.configName || '-' }}</dd>
+            </div>
+            <div>
+              <dt>配置键</dt>
+              <dd>{{ detail.configKey || '-' }}</dd>
+            </div>
+            <div>
+              <dt>服务商</dt>
+              <dd>{{ detail.provider || '-' }}</dd>
+            </div>
+            <div>
+              <dt>接入域名</dt>
+              <dd class="break-all">{{ detail.endpoint || '-' }}</dd>
+            </div>
+            <div>
+              <dt>地域</dt>
+              <dd>{{ detail.region || '-' }}</dd>
+            </div>
+            <div>
+              <dt>存储桶名称</dt>
+              <dd>{{ detail.bucketName || '-' }}</dd>
+            </div>
+            <div>
+              <dt>对象键前缀</dt>
+              <dd>{{ detail.prefix || '-' }}</dd>
+            </div>
+            <div>
+              <dt>访问域名</dt>
+              <dd class="break-all">{{ detail.domain || '-' }}</dd>
+            </div>
+            <div>
+              <dt>AccessKey</dt>
+              <dd class="break-all">{{ detail.accessKey || '-' }}</dd>
+            </div>
+            <div>
+              <dt>是否默认</dt>
+              <dd>{{ detail.isDefault === 1 ? '是' : '否' }}</dd>
+            </div>
+            <div>
+              <dt>状态</dt>
+              <dd>{{ detail.status === 1 ? '启用' : '禁用' }}</dd>
+            </div>
+            <div>
+              <dt>备注</dt>
+              <dd class="break-all">{{ detail.remark || '-' }}</dd>
+            </div>
+            <div>
+              <dt>创建时间</dt>
+              <dd>{{ formatDateTime(detail.createTime) }}</dd>
+            </div>
+            <div>
+              <dt>更新时间</dt>
+              <dd>{{ formatDateTime(detail.updateTime) }}</dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+    </el-drawer>
+  </section>
+</template>
+
+<style scoped>
+.oss-config-page {
+  display: grid;
+  gap: 18px;
+}
+
+.panel {
+  border: 1px solid var(--ez-line);
+  border-radius: 14px;
+  background: #fff;
+}
+
+.table-panel {
+  padding: 8px 20px 20px;
+}
+
+.table-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 0;
+}
+
+.table-header h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.table-action {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+  gap: 5px;
+  height: 28px;
+  padding: 0 9px;
+  border: 1px solid var(--ez-line);
+  border-radius: 6px;
+  color: var(--ez-primary-dark);
+  background: #fff;
+  cursor: pointer;
+}
+
+.table-action:hover {
+  border-color: rgba(56, 102, 242, 0.38);
+  background: #f5f8ff;
+}
+
+.detail-body {
+  display: grid;
+  gap: 14px;
+}
+
+.detail-section {
+  border: 1px solid var(--ez-line);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--ez-line);
+  background: #fbfcff;
+}
+
+.section-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.detail-list {
+  margin: 0;
+  padding: 2px 12px;
+}
+
+.detail-list div {
+  display: grid;
+  grid-template-columns: 100px minmax(0, 1fr);
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--ez-line);
+}
+
+.detail-list div:last-child {
+  border-bottom: 0;
+}
+
+.detail-list dt {
+  color: var(--ez-muted);
+}
+
+.detail-list dd {
+  margin: 0;
+  min-width: 0;
+}
+
+.break-all {
+  overflow-wrap: anywhere;
+}
+</style>
