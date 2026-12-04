@@ -315,3 +315,18 @@ export interface OssConfigItem {
   createTime?: string;
   updateTime?: string;
 }
+
+export interface OssConfigSavePayload {
+  configName: string;
+  configKey: string;
+  provider: string;
+  endpoint: string;
+  region?: string;
+  bucketName: string;
+  prefix?: string;
+  domain?: string;
+  accessKey: string;
+  secretKey: string;
+  isDefault: 0 | 1;
+  remark?: string;
+}
