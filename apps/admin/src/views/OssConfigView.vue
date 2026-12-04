@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
 import { ElMessage } from 'element-plus';
-import { Eye, Info } from 'lucide-vue-next';
+import { Eye, Info, Plus } from 'lucide-vue-next';
 import { sysOssApi } from '@/api/sys-oss';
 import type { OssConfigItem } from '@/types/api';
+import AddOssConfigDrawer from '@/components/AddOssConfigDrawer.vue';
 import { formatDateTime } from '@/utils/format';
 import { usePermissionStore } from '@/stores/permissions';
 
@@ -17,6 +18,11 @@ const canQueryOssConfig = computed(() =>
 const canViewOssConfigDetail = computed(() =>
   permissionStore.hasPermission('sys:oss:config:info'),
 );
+const canAddOssConfig = computed(() =>
+  permissionStore.hasPermission('sys:oss:config:add'),
+);
+
+const addOssConfigVisible = ref(false);
 
 const detailVisible = ref(false);
 const detailLoading = ref(false);
@@ -82,6 +88,12 @@ onMounted(() => {
     <div class="panel table-panel">
       <div class="table-header">
         <h2>OSS 配置列表</h2>
+        <div v-if="canAddOssConfig" class="header-actions">
+          <button class="create-button" type="button" @click="addOssConfigVisible = true">
+            <Plus :size="16" />
+            添加配置
+          </button>
+        </div>
       </div>
 
       <el-table
@@ -248,6 +260,8 @@ onMounted(() => {
         </div>
       </div>
     </el-drawer>
+
+    <AddOssConfigDrawer v-model="addOssConfigVisible" @created="loadConfigs" />
   </section>
 </template>
 
@@ -297,6 +311,33 @@ onMounted(() => {
 .table-action:hover {
   border-color: rgba(56, 102, 242, 0.38);
   background: #f5f8ff;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.create-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 32px;
+  padding: 0 13px;
+  border: 1px solid var(--ez-primary);
+  border-radius: 7px;
+  color: #fff;
+  background: var(--ez-primary);
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.create-button:hover {
+  border-color: var(--ez-primary-dark);
+  background: var(--ez-primary-dark);
 }
 
 .detail-body {
