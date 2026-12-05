@@ -1,19 +1,21 @@
 # EzShop-web
 
+[![CI](https://github.com/Hoshiikunn/EzShop-web/actions/workflows/ci.yml/badge.svg)](https://github.com/Hoshiikunn/EzShop-web/actions/workflows/ci.yml)
+
 EzShop [https://github.com/Hoshiikunn/EzShop](https://github.com/Hoshiikunn/EzShop) 的单体前端仓库。该项目由 AI Agent GLM-5.3 + Codex 开发。
 
 ## 版本与计划
 
 - 前端版本跟随后端 `EzShop` 版本更新，当前为 `v0.0.7`。后端本版完成审计日志闭环（登录/操作日志批量删除）；`v0.0.8` 计划开发云 OSS 文件上传。
 - 新功能计划也跟随后端计划展开，先以后端接口和模块规划为基准，避免前端提前锁定未确定的契约。
-- 后台管理系统 `apps/admin` 已完成登录、用户、角色与菜单管理，以及个人中心、动态菜单和页面权限控制。
+- 后台管理系统 `apps/admin` 已完成登录、用户、角色与菜单管理，以及个人中心、动态菜单、页面权限控制、登录/操作日志管理和 OSS 配置管理。
 - 前台微信小程序 `apps/weapp` 为预留目录，等待前台后端接口确定后初始化。
 
 ## 模块结构
 
 | 目录 | 说明 | 状态 |
 | --- | --- | --- |
-| `apps/admin` | 后台管理系统，供员工操作用户、角色、菜单等 | 开发中 |
+| `apps/admin` | 后台管理系统，供员工操作用户、角色、菜单、日志与 OSS 配置等 | 开发中 |
 | `apps/weapp` | 前台微信小程序，供顾客浏览商品、下单支付、评价商品 | 预留 |
 
 ## 技术栈
