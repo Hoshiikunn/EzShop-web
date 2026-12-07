@@ -21,6 +21,7 @@ vi.mock('element-plus', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   ElMessage: {
     error: vi.fn(),
+    info: vi.fn(),
     success: vi.fn(),
   },
 }));
@@ -37,7 +38,6 @@ const configList = [
     prefix: 'ezshop/',
     domain: 'https://cdn.ezshop.dev',
     accessKey: 'LTAI5tEzShopMain',
-    isDefault: 1,
     status: 1,
     remark: '主存储配置',
     createTime: '2026-12-01 10:00:00',
@@ -54,7 +54,6 @@ const configList = [
     prefix: 'backup/',
     domain: 'https://backup.ezshop.dev',
     accessKey: 'TencentEzShopBackup',
-    isDefault: 0,
     status: 0,
     remark: '备份存储配置',
     createTime: '2026-12-01 11:00:00',

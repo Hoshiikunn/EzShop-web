@@ -309,7 +309,7 @@ export interface OssConfigItem {
   prefix?: string;
   domain?: string;
   accessKey?: string;
-  isDefault?: 0 | 1;
+  secretKey?: string;
   status?: 0 | 1;
   remark?: string;
   createTime?: string;
@@ -327,6 +327,17 @@ export interface OssConfigSavePayload {
   domain?: string;
   accessKey: string;
   secretKey: string;
-  isDefault: 0 | 1;
+  remark?: string;
+}
+
+export interface OssConfigUpdatePayload {
+  id: string;
+  configName: string;
+  provider: string;
+  endpoint: string;
+  region?: string;
+  bucketName: string;
+  prefix?: string;
+  domain?: string;
   remark?: string;
 }

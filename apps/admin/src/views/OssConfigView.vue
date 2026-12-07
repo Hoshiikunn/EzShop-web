@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
 import { ElMessage } from 'element-plus';
-import { Eye, Info, Plus } from 'lucide-vue-next';
+import { Eye, Info, Pencil, Plus } from 'lucide-vue-next';
 import { sysOssApi } from '@/api/sys-oss';
 import type { OssConfigItem } from '@/types/api';
 import AddOssConfigDrawer from '@/components/AddOssConfigDrawer.vue';
+import EditOssConfigDrawer from '@/components/EditOssConfigDrawer.vue';
 import { formatDateTime } from '@/utils/format';
 import { usePermissionStore } from '@/stores/permissions';
 
@@ -21,8 +22,13 @@ const canViewOssConfigDetail = computed(() =>
 const canAddOssConfig = computed(() =>
   permissionStore.hasPermission('sys:oss:config:add'),
 );
+const canUpdateOssConfig = computed(() =>
+  permissionStore.hasPermission('sys:oss:config:update'),
+);
 
 const addOssConfigVisible = ref(false);
+const editOssConfigVisible = ref(false);
+const editOssConfigId = ref<string | null>(null);
 
 const detailVisible = ref(false);
 const detailLoading = ref(false);
@@ -76,6 +82,31 @@ async function openDetail(row: OssConfigItem) {
       detailLoading.value = false;
     }
   }
+}
+
+function openEditor(row: OssConfigItem) {
+  editOssConfigId.value = row.id;
+  editOssConfigVisible.value = true;
+}
+
+async function handleOssConfigUpdated(configId: string) {
+  await loadConfigs();
+
+  if (detailVisible.value && detail.value?.id === configId) {
+    try {
+      detail.value = await sysOssApi.info(configId);
+    } catch (error) {
+      ElMessage.error(error instanceof Error ? error.message : 'OSS 配置详情刷新失败');
+    }
+  }
+}
+
+function handleChangeAccessKey() {
+  ElMessage.info('AccessKey 修改接口暂未开放');
+}
+
+function handleChangeSecretKey() {
+  ElMessage.info('SecretKey 修改接口暂未开放');
 }
 
 onMounted(() => {
@@ -149,13 +180,6 @@ onMounted(() => {
           min-width="220"
           show-overflow-tooltip
         />
-        <el-table-column label="是否默认" width="100" align="center">
-          <template #default="{ row }">
-            <el-tag :type="row.isDefault === 1 ? 'primary' : 'info'" effect="light">
-              {{ row.isDefault === 1 ? '是' : '否' }}
-            </el-tag>
-          </template>
-        </el-table-column>
         <el-table-column label="状态" width="90" align="center">
           <template #default="{ row }">
             <el-tag :type="row.status === 1 ? 'success' : 'danger'" effect="light">
@@ -169,17 +193,31 @@ onMounted(() => {
           </template>
         </el-table-column>
         <el-table-column
-          v-if="canViewOssConfigDetail"
           label="操作"
-          width="110"
+          v-if="canViewOssConfigDetail || canUpdateOssConfig"
+          width="180"
           align="center"
           header-align="center"
           fixed="right"
         >
           <template #default="{ row }">
-            <button class="table-action" type="button" @click.stop="openDetail(row)">
+            <button
+              v-if="canViewOssConfigDetail"
+              class="table-action"
+              type="button"
+              @click.stop="openDetail(row)"
+            >
               <Eye :size="15" />
               <span>详情</span>
+            </button>
+            <button
+              v-if="canUpdateOssConfig"
+              class="table-action"
+              type="button"
+              @click.stop="openEditor(row)"
+            >
+              <Pencil :size="15" />
+              <span>编辑</span>
             </button>
           </template>
         </el-table-column>
@@ -234,11 +272,21 @@ onMounted(() => {
             </div>
             <div>
               <dt>AccessKey</dt>
-              <dd class="break-all">{{ detail.accessKey || '-' }}</dd>
+              <dd class="credential-row">
+                <span class="credential-value break-all">{{ detail.accessKey || '-' }}</span>
+                <button class="credential-change" type="button" @click="handleChangeAccessKey">
+                  更换
+                </button>
+              </dd>
             </div>
             <div>
-              <dt>是否默认</dt>
-              <dd>{{ detail.isDefault === 1 ? '是' : '否' }}</dd>
+              <dt>SecretKey</dt>
+              <dd class="credential-row">
+                <span class="credential-value break-all">{{ detail.secretKey || '-' }}</span>
+                <button class="credential-change" type="button" @click="handleChangeSecretKey">
+                  更换
+                </button>
+              </dd>
             </div>
             <div>
               <dt>状态</dt>
@@ -262,6 +310,11 @@ onMounted(() => {
     </el-drawer>
 
     <AddOssConfigDrawer v-model="addOssConfigVisible" @created="loadConfigs" />
+    <EditOssConfigDrawer
+      v-model="editOssConfigVisible"
+      :oss-config-id="editOssConfigId"
+      @updated="handleOssConfigUpdated"
+    />
   </section>
 </template>
 
@@ -397,4 +450,33 @@ onMounted(() => {
 .break-all {
   overflow-wrap: anywhere;
 }
+
+.credential-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.credential-value {
+  flex: 1;
+  min-width: 0;
+}
+
+.credential-change {
+  flex-shrink: 0;
+  height: 26px;
+  padding: 0 9px;
+  border: 1px solid var(--ez-line);
+  border-radius: 6px;
+  color: var(--ez-primary-dark);
+  background: #fff;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.credential-change:hover {
+  border-color: rgba(56, 102, 242, 0.38);
+  background: #f5f8ff;
+}
+
 </style>

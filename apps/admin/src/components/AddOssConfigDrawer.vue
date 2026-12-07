@@ -15,7 +15,6 @@ type OssConfigForm = {
   domain: string;
   accessKey: string;
   secretKey: string;
-  isDefault: 0 | 1;
   remark: string;
 };
 
@@ -41,7 +40,6 @@ const form = reactive<OssConfigForm>({
   domain: '',
   accessKey: '',
   secretKey: '',
-  isDefault: 0,
   remark: '',
 });
 
@@ -95,7 +93,6 @@ const rules: FormRules<OssConfigForm> = {
     { required: true, message: '请输入 SecretKey', trigger: 'blur' },
     { max: 255, message: 'SecretKey 长度不可超过 255 字符', trigger: 'blur' },
   ],
-  isDefault: [{ required: true, message: '请选择是否默认', trigger: 'change' }],
   remark: [{ max: 255, message: '备注长度不可超过 255 字符', trigger: 'blur' }],
 };
 
@@ -110,7 +107,6 @@ function resetForm() {
   form.domain = '';
   form.accessKey = '';
   form.secretKey = '';
-  form.isDefault = 0;
   form.remark = '';
   void nextTick(() => {
     formRef.value?.clearValidate();
@@ -129,7 +125,6 @@ function buildPayload(): OssConfigSavePayload {
     domain: form.domain.trim() || undefined,
     accessKey: form.accessKey.trim(),
     secretKey: form.secretKey,
-    isDefault: form.isDefault,
     remark: form.remark.trim() || undefined,
   };
 }
@@ -266,13 +261,6 @@ watch(visible, (value) => {
           placeholder="请输入 SecretKey"
           autocomplete="new-password"
         />
-      </el-form-item>
-
-      <el-form-item label="是否默认" prop="isDefault">
-        <el-radio-group v-model="form.isDefault">
-          <el-radio-button :value="0">否</el-radio-button>
-          <el-radio-button :value="1">是</el-radio-button>
-        </el-radio-group>
       </el-form-item>
 
       <el-form-item label="备注" prop="remark">
