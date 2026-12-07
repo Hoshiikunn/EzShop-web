@@ -101,6 +101,14 @@ async function handleOssConfigUpdated(configId: string) {
   }
 }
 
+function handleChangeAccessKey() {
+  ElMessage.info('AccessKey 修改接口暂未开放');
+}
+
+function handleChangeSecretKey() {
+  ElMessage.info('SecretKey 修改接口暂未开放');
+}
+
 onMounted(() => {
   void loadConfigs();
 });
@@ -264,7 +272,21 @@ onMounted(() => {
             </div>
             <div>
               <dt>AccessKey</dt>
-              <dd class="break-all">{{ detail.accessKey || '-' }}</dd>
+              <dd class="credential-row">
+                <span class="credential-value break-all">{{ detail.accessKey || '-' }}</span>
+                <button class="credential-change" type="button" @click="handleChangeAccessKey">
+                  更换
+                </button>
+              </dd>
+            </div>
+            <div>
+              <dt>SecretKey</dt>
+              <dd class="credential-row">
+                <span class="credential-value break-all">{{ detail.secretKey || '-' }}</span>
+                <button class="credential-change" type="button" @click="handleChangeSecretKey">
+                  更换
+                </button>
+              </dd>
             </div>
             <div>
               <dt>状态</dt>
@@ -427,6 +449,34 @@ onMounted(() => {
 
 .break-all {
   overflow-wrap: anywhere;
+}
+
+.credential-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.credential-value {
+  flex: 1;
+  min-width: 0;
+}
+
+.credential-change {
+  flex-shrink: 0;
+  height: 26px;
+  padding: 0 9px;
+  border: 1px solid var(--ez-line);
+  border-radius: 6px;
+  color: var(--ez-primary-dark);
+  background: #fff;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.credential-change:hover {
+  border-color: rgba(56, 102, 242, 0.38);
+  background: #f5f8ff;
 }
 
 </style>
