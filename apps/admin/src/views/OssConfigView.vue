@@ -6,6 +6,7 @@ import { sysOssApi } from '@/api/sys-oss';
 import type { OssConfigItem } from '@/types/api';
 import AddOssConfigDrawer from '@/components/AddOssConfigDrawer.vue';
 import EditOssConfigDrawer from '@/components/EditOssConfigDrawer.vue';
+import ChangeOssConfigCredentialDrawer from '@/components/ChangeOssConfigCredentialDrawer.vue';
 import { formatDateTime } from '@/utils/format';
 import { usePermissionStore } from '@/stores/permissions';
 
@@ -25,10 +26,16 @@ const canAddOssConfig = computed(() =>
 const canUpdateOssConfig = computed(() =>
   permissionStore.hasPermission('sys:oss:config:update'),
 );
+const canChangeOssCredential = computed(() =>
+  permissionStore.hasPermission('sys:oss:config:credential'),
+);
 
 const addOssConfigVisible = ref(false);
 const editOssConfigVisible = ref(false);
 const editOssConfigId = ref<string | null>(null);
+const credentialVisible = ref(false);
+const credentialConfigId = ref<string | null>(null);
+const credentialFocusField = ref<'accessKey' | 'secretKey' | null>(null);
 
 const detailVisible = ref(false);
 const detailLoading = ref(false);
@@ -101,12 +108,24 @@ async function handleOssConfigUpdated(configId: string) {
   }
 }
 
-function handleChangeAccessKey() {
-  ElMessage.info('AccessKey 修改接口暂未开放');
+function openCredentialDrawer(field: 'accessKey' | 'secretKey') {
+  if (!canChangeOssCredential.value || !detail.value) {
+    return;
+  }
+
+  credentialConfigId.value = detail.value.id;
+  credentialFocusField.value = field;
+  credentialVisible.value = true;
 }
 
-function handleChangeSecretKey() {
-  ElMessage.info('SecretKey 修改接口暂未开放');
+async function handleCredentialUpdated(configId: string) {
+  if (detailVisible.value && detail.value?.id === configId) {
+    try {
+      detail.value = await sysOssApi.info(configId);
+    } catch (error) {
+      ElMessage.error(error instanceof Error ? error.message : 'OSS 配置详情刷新失败');
+    }
+  }
 }
 
 onMounted(() => {
@@ -274,7 +293,12 @@ onMounted(() => {
               <dt>AccessKey</dt>
               <dd class="credential-row">
                 <span class="credential-value break-all">{{ detail.accessKey || '-' }}</span>
-                <button class="credential-change" type="button" @click="handleChangeAccessKey">
+                <button
+                  v-if="canChangeOssCredential"
+                  class="credential-change"
+                  type="button"
+                  @click="openCredentialDrawer('accessKey')"
+                >
                   更换
                 </button>
               </dd>
@@ -283,7 +307,12 @@ onMounted(() => {
               <dt>SecretKey</dt>
               <dd class="credential-row">
                 <span class="credential-value break-all">{{ detail.secretKey || '-' }}</span>
-                <button class="credential-change" type="button" @click="handleChangeSecretKey">
+                <button
+                  v-if="canChangeOssCredential"
+                  class="credential-change"
+                  type="button"
+                  @click="openCredentialDrawer('secretKey')"
+                >
                   更换
                 </button>
               </dd>
@@ -314,6 +343,12 @@ onMounted(() => {
       v-model="editOssConfigVisible"
       :oss-config-id="editOssConfigId"
       @updated="handleOssConfigUpdated"
+    />
+    <ChangeOssConfigCredentialDrawer
+      v-model="credentialVisible"
+      :oss-config-id="credentialConfigId"
+      :focus-field="credentialFocusField"
+      @updated="handleCredentialUpdated"
     />
   </section>
 </template>
