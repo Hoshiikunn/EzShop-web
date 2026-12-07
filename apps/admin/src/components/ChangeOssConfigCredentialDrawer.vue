@@ -44,28 +44,18 @@ const form = reactive<CredentialForm>({
   secretKey: '',
 });
 
-function validateAtLeastOne(
-  _rule: unknown,
-  _value: string,
-  callback: (error?: Error) => void,
-) {
-  if (!form.accessKey.trim() && !form.secretKey.trim()) {
-    callback(new Error('请至少填写一项要更换的凭证'));
-    return;
-  }
+const credentialError = ref('');
 
-  callback();
-}
+watch(
+  () => [form.accessKey, form.secretKey],
+  () => {
+    credentialError.value = '';
+  },
+);
 
 const rules: FormRules<CredentialForm> = {
-  accessKey: [
-    { validator: validateAtLeastOne, trigger: 'blur' },
-    { max: 128, message: 'AccessKey长度不可超过 128 字符', trigger: 'blur' },
-  ],
-  secretKey: [
-    { validator: validateAtLeastOne, trigger: 'blur' },
-    { max: 255, message: 'SecretKey长度不可超过 255 字符', trigger: 'blur' },
-  ],
+  accessKey: [{ max: 128, message: 'AccessKey长度不可超过 128 字符', trigger: 'blur' }],
+  secretKey: [{ max: 255, message: 'SecretKey长度不可超过 255 字符', trigger: 'blur' }],
 };
 
 function resetForm() {
@@ -117,6 +107,10 @@ async function focusInitialField() {
   }
 }
 
+function handleDrawerOpened() {
+  void focusInitialField();
+}
+
 function buildPayload(ossConfigId: string): OssConfigCredentialPayload {
   return {
     id: ossConfigId,
@@ -129,6 +123,11 @@ async function submitForm() {
   const ossConfigId = props.ossConfigId;
 
   if (submitting.value || loading.value || !ossConfigId) {
+    return;
+  }
+
+  if (!form.accessKey.trim() && !form.secretKey.trim()) {
+    credentialError.value = '请至少填写一项要更换的凭证';
     return;
   }
 
@@ -169,17 +168,17 @@ async function submitForm() {
 watch(visible, (value) => {
   if (value && props.ossConfigId) {
     void loadConfig(props.ossConfigId);
-    void focusInitialField();
   } else {
     resetForm();
     configName.value = '';
     currentAccessKey.value = '';
+    credentialError.value = '';
   }
 });
 </script>
 
 <template>
-  <el-drawer v-model="visible" title="更换凭证" size="480px">
+  <el-drawer v-model="visible" title="更换凭证" size="480px" @opened="handleDrawerOpened">
     <div class="credential-context">
       <div class="context-row">
         <span class="context-label">配置名称</span>
@@ -200,7 +199,7 @@ watch(visible, (value) => {
       :rules="rules"
       @submit.prevent="submitForm"
     >
-      <el-form-item label="AccessKey" prop="accessKey">
+      <el-form-item label="AccessKey" prop="accessKey" :error="credentialError">
         <el-input
           ref="accessKeyInputRef"
           v-model="form.accessKey"
