@@ -347,3 +347,8 @@ export interface OssConfigCredentialPayload {
   accessKey?: string;
   secretKey?: string;
 }
+
+export interface OssConfigStatusPayload {
+  id: string;
+  status: 0 | 1;
+}
