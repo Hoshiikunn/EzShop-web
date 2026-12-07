@@ -1,5 +1,9 @@
 import { requestJson } from '@/api/client';
-import type { OssConfigItem, OssConfigSavePayload } from '@/types/api';
+import type {
+  OssConfigItem,
+  OssConfigSavePayload,
+  OssConfigUpdatePayload,
+} from '@/types/api';
 
 /**
  * OSS 配置接口。
@@ -22,6 +26,13 @@ export const sysOssApi = {
     return requestJson<null>({
       url: '/admin/sys/oss/config/add',
       method: 'post',
+      data: payload,
+    });
+  },
+  update(payload: OssConfigUpdatePayload) {
+    return requestJson<null>({
+      url: '/admin/sys/oss/config/update',
+      method: 'put',
       data: payload,
     });
   },
