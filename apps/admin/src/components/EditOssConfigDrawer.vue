@@ -4,7 +4,15 @@ import { ElMessage, type FormInstance, type FormRules } from 'element-plus';
 import { sysOssApi } from '@/api/sys-oss';
 import type { OssConfigItem, OssConfigUpdatePayload } from '@/types/api';
 
-type OssConfigForm = Omit<OssConfigUpdatePayload, 'remark'> & {
+type OssConfigForm = {
+  id: string;
+  configName: string;
+  provider: string;
+  endpoint: string;
+  region: string;
+  bucketName: string;
+  prefix: string;
+  domain: string;
   remark: string;
 };
 
