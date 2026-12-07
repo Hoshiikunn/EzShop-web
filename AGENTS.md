@@ -1,9 +1,9 @@
 ## 项目定位
 
 - `EzShop-web` 是 `EzShop` 的单体前端仓库。
-- 目录名 `apps/admin`：后台管理系统，供员工操作商品、订单、退货、统计等。
+- 目录名 `apps/admin`：后台管理系统，供员工操作用户、角色、菜单、日志与 OSS 配置等。
 - 目录名 `apps/weapp`：前台系统，微信小程序，供顾客浏览商品、下单支付、评价商品等。
-- 当前阶段已完成后台登录、用户管理、角色管理、菜单管理、动态菜单、个人中心与页面权限控制；前台微信小程序尚未开始开发。
+- 当前阶段已完成后台登录、用户管理、角色管理、菜单管理、动态菜单、个人中心、页面权限控制、登录/操作日志管理与 OSS 配置管理；前台微信小程序尚未开始开发。
 
 ## 接口约定
 
@@ -72,14 +72,38 @@
 
 个人资料与已绑定角色用于个人中心展示；权限标识用于控制页面操作按钮显隐，`*` 表示全部权限。
 
+### 日志管理
+
+- `GET /admin/sys/log/login/page`
+- `POST /admin/sys/log/login/batch/delete`
+- `GET /admin/sys/log/oper/page`
+- `POST /admin/sys/log/oper/batch/delete`
+
+登录日志与操作日志均支持分页与条件查询；批量删除提交日志 ID 字符串数组。日志页面字段以后端 VO 为准，后端移除字段时前端同步适配。
+
+### OSS 配置管理
+
+- `GET /admin/sys/oss/config/list`
+- `GET /admin/sys/oss/config/{id}`
+- `POST /admin/sys/oss/config/add`
+- `PUT /admin/sys/oss/config/update`
+- `PUT /admin/sys/oss/config/credential`
+- `POST /admin/sys/oss/config/change/status`
+- `DELETE /admin/sys/oss/config/{id}`
+
+OSS 配置列表不返回 AccessKey；详情接口的 AccessKey/SecretKey 均为掩码展示（前 6 位 + `****` + 后 4 位），SecretKey 落库加密、永不明文返回，前端照常渲染即可。
+
+凭证更换提交 `{ id, accessKey?, secretKey? }`，至少填写一项（业务码 `105005`），留空项沿用原值。删除、禁用与凭证更换均需二次确认。
+
 ## 常用命令
 
 - 安装依赖：`npm install`
 - 启动后台：`npm run dev:admin`
-- 启动小程序：`npm run dev:weapp`
 - 构建后台：`npm run build:admin`
-- 构建小程序：`npm run build:weapp`
 - 运行测试：`npm run test`（每次 commit 前必须通过）
+- 静态检查：`npm run lint`
+
+小程序 `apps/weapp` 初始化后再补充对应命令。
 
 ## 技术选型
 
@@ -106,6 +130,9 @@
 - 菜单管理：支持全量树形列表、详情、添加、修改（类型不可变更、父菜单约束与防环）和删除（存在子菜单时拒绝），图标基于 lucide 图标选择器。
 - 动态菜单与权限控制：登录后拉取导航树动态生成侧边栏与路由，页面操作按钮按权限标识控制显隐。
 - 个人中心：展示当前资料与已绑定角色，支持修改密码和用户名。
+- 登录日志：分页、多条件查询和批量删除。
+- 操作日志：分页、多条件查询、详情抽屉按模块分组展示和批量删除。
+- OSS 配置管理：列表、详情（凭证掩码展示）、添加、修改、删除、启用/禁用和更换凭证。
 
 ## 交互约定
 
