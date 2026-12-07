@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
-import { ElMessage } from 'element-plus';
+import { ElMessage, ElMessageBox } from 'element-plus';
 import { Eye, Info, Pencil, Plus } from 'lucide-vue-next';
 import { sysOssApi } from '@/api/sys-oss';
-import type { OssConfigItem } from '@/types/api';
+import type { OssConfigItem, OssConfigStatusPayload } from '@/types/api';
 import AddOssConfigDrawer from '@/components/AddOssConfigDrawer.vue';
 import EditOssConfigDrawer from '@/components/EditOssConfigDrawer.vue';
 import ChangeOssConfigCredentialDrawer from '@/components/ChangeOssConfigCredentialDrawer.vue';
@@ -29,6 +29,9 @@ const canUpdateOssConfig = computed(() =>
 const canChangeOssCredential = computed(() =>
   permissionStore.hasPermission('sys:oss:config:credential'),
 );
+const canChangeOssStatus = computed(() =>
+  permissionStore.hasPermission('sys:oss:config:status'),
+);
 
 const addOssConfigVisible = ref(false);
 const editOssConfigVisible = ref(false);
@@ -36,6 +39,7 @@ const editOssConfigId = ref<string | null>(null);
 const credentialVisible = ref(false);
 const credentialConfigId = ref<string | null>(null);
 const credentialFocusField = ref<'accessKey' | 'secretKey' | null>(null);
+const statusChangingId = ref<string | null>(null);
 
 const detailVisible = ref(false);
 const detailLoading = ref(false);
@@ -128,6 +132,54 @@ async function handleCredentialUpdated(configId: string) {
   }
 }
 
+async function beforeStatusChange(config: OssConfigItem): Promise<boolean> {
+  if (statusChangingId.value) {
+    return false;
+  }
+
+  const status: 0 | 1 = config.status === 1 ? 0 : 1;
+
+  if (status === 0) {
+    try {
+      await ElMessageBox.confirm(
+        `确定要禁用配置「${config.configName}」吗？禁用后该配置将无法用于文件上传。`,
+        '禁用配置',
+        {
+          confirmButtonText: '禁用',
+          cancelButtonText: '取消',
+          type: 'warning',
+        },
+      );
+    } catch {
+      return false;
+    }
+  }
+
+  return true;
+}
+
+async function changeStatus(config: OssConfigItem, status: 0 | 1) {
+  if (!canChangeOssStatus.value || statusChangingId.value) {
+    return;
+  }
+
+  statusChangingId.value = config.id;
+
+  try {
+    await sysOssApi.changeStatus({ id: config.id, status } satisfies OssConfigStatusPayload);
+    ElMessage.success(status === 1 ? '配置已启用' : '配置已禁用');
+    await loadConfigs();
+
+    if (detailVisible.value && detail.value?.id === config.id) {
+      detail.value = await sysOssApi.info(config.id);
+    }
+  } catch (error) {
+    ElMessage.error(error instanceof Error ? error.message : '配置状态变更失败');
+  } finally {
+    statusChangingId.value = null;
+  }
+}
+
 onMounted(() => {
   void loadConfigs();
 });
@@ -201,9 +253,22 @@ onMounted(() => {
         />
         <el-table-column label="状态" width="90" align="center">
           <template #default="{ row }">
-            <el-tag :type="row.status === 1 ? 'success' : 'danger'" effect="light">
-              {{ row.status === 1 ? '启用' : '禁用' }}
-            </el-tag>
+            <div class="status-cell">
+              <el-switch
+                v-if="canChangeOssStatus"
+                :model-value="row.status"
+                :active-value="1"
+                :inactive-value="0"
+                class="oss-status-switch"
+                :before-change="() => beforeStatusChange(row)"
+                :loading="statusChangingId === row.id"
+                :disabled="statusChangingId === row.id"
+                @change="(value: 0 | 1) => changeStatus(row, value)"
+              />
+              <el-tag v-else :type="row.status === 1 ? 'success' : 'danger'" effect="light">
+                {{ row.status === 1 ? '启用' : '禁用' }}
+              </el-tag>
+            </div>
           </template>
         </el-table-column>
         <el-table-column prop="updateTime" label="更新时间" min-width="170">
@@ -512,6 +577,18 @@ onMounted(() => {
 .credential-change:hover {
   border-color: rgba(56, 102, 242, 0.38);
   background: #f5f8ff;
+}
+
+.status-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+
+.oss-status-switch {
+  --el-switch-on-color: #22c55e;
+  --el-switch-off-color: #ef4444;
 }
 
 </style>

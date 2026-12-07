@@ -3,13 +3,14 @@ import type {
   OssConfigCredentialPayload,
   OssConfigItem,
   OssConfigSavePayload,
+  OssConfigStatusPayload,
   OssConfigUpdatePayload,
 } from '@/types/api';
 
 /**
  * OSS 配置接口。
  * 后端契约：GET /admin/sys/oss/config/list · GET /admin/sys/oss/config/{id} ·
- * PUT /admin/sys/oss/config/credential
+ * PUT /admin/sys/oss/config/credential · POST /admin/sys/oss/config/change/status
  */
 export const sysOssApi = {
   list() {
@@ -42,6 +43,13 @@ export const sysOssApi = {
     return requestJson<null>({
       url: '/admin/sys/oss/config/credential',
       method: 'put',
+      data: payload,
+    });
+  },
+  changeStatus(payload: OssConfigStatusPayload) {
+    return requestJson<null>({
+      url: '/admin/sys/oss/config/change/status',
+      method: 'post',
       data: payload,
     });
   },
