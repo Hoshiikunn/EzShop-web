@@ -206,9 +206,9 @@ onMounted(() => {
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="createTime" label="创建时间" min-width="170">
+        <el-table-column prop="updateTime" label="更新时间" min-width="170">
           <template #default="{ row }">
-            {{ formatDateTime(row.createTime) }}
+            {{ formatDateTime(row.updateTime) }}
           </template>
         </el-table-column>
         <el-table-column
