@@ -1,5 +1,6 @@
 import { requestJson } from '@/api/client';
 import type {
+  OssConfigCredentialPayload,
   OssConfigItem,
   OssConfigSavePayload,
   OssConfigUpdatePayload,
@@ -7,7 +8,8 @@ import type {
 
 /**
  * OSS 配置接口。
- * 后端契约：GET /admin/sys/oss/config/list · GET /admin/sys/oss/config/{id}
+ * 后端契约：GET /admin/sys/oss/config/list · GET /admin/sys/oss/config/{id} ·
+ * PUT /admin/sys/oss/config/credential
  */
 export const sysOssApi = {
   list() {
@@ -32,6 +34,13 @@ export const sysOssApi = {
   update(payload: OssConfigUpdatePayload) {
     return requestJson<null>({
       url: '/admin/sys/oss/config/update',
+      method: 'put',
+      data: payload,
+    });
+  },
+  changeCredential(payload: OssConfigCredentialPayload) {
+    return requestJson<null>({
+      url: '/admin/sys/oss/config/credential',
       method: 'put',
       data: payload,
     });

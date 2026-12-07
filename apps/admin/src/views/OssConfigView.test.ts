@@ -64,7 +64,6 @@ const configList = [
 let pinia: ReturnType<typeof createPinia>;
 
 async function mountView() {
-  // @ts-ignore 待实现的页面组件（TDD 红灯阶段）
   const { default: OssConfigView } = await import('@/views/OssConfigView.vue');
 
   return mount(OssConfigView, {

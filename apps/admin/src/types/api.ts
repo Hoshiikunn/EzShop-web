@@ -341,3 +341,9 @@ export interface OssConfigUpdatePayload {
   domain?: string;
   remark?: string;
 }
+
+export interface OssConfigCredentialPayload {
+  id: string;
+  accessKey?: string;
+  secretKey?: string;
+}
