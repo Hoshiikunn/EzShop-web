@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
 import { ElMessage, ElMessageBox } from 'element-plus';
-import { Eye, Info, Pencil, Plus } from 'lucide-vue-next';
+import { Eye, Info, Pencil, Plus, Trash2 } from 'lucide-vue-next';
 import { sysOssApi } from '@/api/sys-oss';
 import type { OssConfigItem, OssConfigStatusPayload } from '@/types/api';
 import AddOssConfigDrawer from '@/components/AddOssConfigDrawer.vue';
@@ -32,6 +32,9 @@ const canChangeOssCredential = computed(() =>
 const canChangeOssStatus = computed(() =>
   permissionStore.hasPermission('sys:oss:config:status'),
 );
+const canDeleteOssConfig = computed(() =>
+  permissionStore.hasPermission('sys:oss:config:delete'),
+);
 
 const addOssConfigVisible = ref(false);
 const editOssConfigVisible = ref(false);
@@ -40,6 +43,7 @@ const credentialVisible = ref(false);
 const credentialConfigId = ref<string | null>(null);
 const credentialFocusField = ref<'accessKey' | 'secretKey' | null>(null);
 const statusChangingId = ref<string | null>(null);
+const deletingId = ref<string | null>(null);
 
 const detailVisible = ref(false);
 const detailLoading = ref(false);
@@ -180,6 +184,44 @@ async function changeStatus(config: OssConfigItem, status: 0 | 1) {
   }
 }
 
+async function deleteConfig(config: OssConfigItem) {
+  if (!canDeleteOssConfig.value || deletingId.value) {
+    return;
+  }
+
+  try {
+    await ElMessageBox.confirm(
+      `确定要删除配置「${config.configName}」吗？删除后不可恢复。`,
+      '删除配置',
+      {
+        confirmButtonText: '删除',
+        cancelButtonText: '取消',
+        type: 'warning',
+      },
+    );
+  } catch {
+    return;
+  }
+
+  deletingId.value = config.id;
+
+  try {
+    await sysOssApi.remove(config.id);
+    ElMessage.success('配置已删除');
+
+    if (detailVisible.value && detail.value?.id === config.id) {
+      detailVisible.value = false;
+      detail.value = null;
+    }
+
+    await loadConfigs();
+  } catch (error) {
+    ElMessage.error(error instanceof Error ? error.message : '配置删除失败');
+  } finally {
+    deletingId.value = null;
+  }
+}
+
 onMounted(() => {
   void loadConfigs();
 });
@@ -277,32 +319,44 @@ onMounted(() => {
           </template>
         </el-table-column>
         <el-table-column
-          v-if="canViewOssConfigDetail || canUpdateOssConfig"
+          v-if="canViewOssConfigDetail || canUpdateOssConfig || canDeleteOssConfig"
           label="操作"
-          width="180"
+          width="240"
           align="center"
           header-align="center"
           fixed="right"
         >
           <template #default="{ row }">
-            <button
-              v-if="canViewOssConfigDetail"
-              class="table-action"
-              type="button"
-              @click.stop="openDetail(row)"
-            >
-              <Eye :size="15" />
-              <span>详情</span>
-            </button>
-            <button
-              v-if="canUpdateOssConfig"
-              class="table-action"
-              type="button"
-              @click.stop="openEditor(row)"
-            >
-              <Pencil :size="15" />
-              <span>编辑</span>
-            </button>
+            <div class="action-grid">
+              <button
+                v-if="canViewOssConfigDetail"
+                class="table-action"
+                type="button"
+                @click.stop="openDetail(row)"
+              >
+                <Eye :size="15" />
+                <span>详情</span>
+              </button>
+              <button
+                v-if="canUpdateOssConfig"
+                class="table-action"
+                type="button"
+                @click.stop="openEditor(row)"
+              >
+                <Pencil :size="15" />
+                <span>编辑</span>
+              </button>
+              <button
+                v-if="canDeleteOssConfig"
+                class="table-action delete-action"
+                type="button"
+                :disabled="deletingId === row.id"
+                @click.stop="deleteConfig(row)"
+              >
+                <Trash2 :size="15" />
+                <span>删除</span>
+              </button>
+            </div>
           </template>
         </el-table-column>
       </el-table>
@@ -589,6 +643,26 @@ onMounted(() => {
 .oss-status-switch {
   --el-switch-on-color: #22c55e;
   --el-switch-off-color: #ef4444;
+}
+
+.action-grid {
+  display: flex;
+  justify-content: center;
+}
+
+.table-action.delete-action {
+  color: #d2494a;
+}
+
+.table-action.delete-action:hover:not(:disabled) {
+  border-color: rgba(210, 73, 74, 0.38);
+  color: #d2494a;
+  background: #fff5f5;
+}
+
+.table-action:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
 }
 
 </style>
