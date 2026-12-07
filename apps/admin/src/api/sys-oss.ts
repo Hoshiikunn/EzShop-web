@@ -53,4 +53,10 @@ export const sysOssApi = {
       data: payload,
     });
   },
+  remove(id: string) {
+    return requestJson<null>({
+      url: `/admin/sys/oss/config/${id}`,
+      method: 'delete',
+    });
+  },
 };
