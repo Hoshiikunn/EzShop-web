@@ -205,7 +205,6 @@ watch(visible, (value) => {
             show-checkbox
             node-key="id"
             :props="menuTreeProps"
-            default-expand-all
             @check="handleMenuCheck"
           >
             <template #default="{ data }">
