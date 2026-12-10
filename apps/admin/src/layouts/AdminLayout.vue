@@ -126,7 +126,7 @@ onMounted(() => {
         >
           <button class="account-button" type="button">
             <UserAvatar
-              :src="profile?.avatarUrl"
+              :src="profile?.avatarKey"
               :name="profile?.realName || profile?.username"
               :size="30"
               alt="当前用户头像"

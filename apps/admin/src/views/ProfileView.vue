@@ -197,7 +197,7 @@ onMounted(() => {
       <template v-if="profile">
         <div class="profile-header">
           <UserAvatar
-            :src="profile.avatarUrl"
+            :src="profile.avatarKey"
             :name="profile.realName || profile.username"
             :size="68"
             alt="当前用户头像"

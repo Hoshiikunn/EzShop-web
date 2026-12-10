@@ -651,7 +651,7 @@ onMounted(loadUsers);
         <template v-if="detail">
           <div class="detail-profile">
             <UserAvatar
-              :src="detail.avatarUrl"
+              :src="detail.avatarKey"
               :name="detail.realName || detail.username"
               :size="52"
               alt="用户头像"

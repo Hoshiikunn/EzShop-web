@@ -45,9 +45,9 @@ type EditRoleOption = RoleBriefItem & {
 
 type EditUserForm = Omit<
   UserUpdatePayload,
-  'avatarUrl' | 'gender' | 'mobile' | 'email'
+  'avatarKey' | 'gender' | 'mobile' | 'email'
 > & {
-  avatarUrl: string;
+  avatarKey: string;
   gender: Gender | undefined;
   mobile: string;
   email: string;
@@ -59,7 +59,7 @@ const form = reactive<EditUserForm>({
   username: '',
   realName: '',
   gender: undefined,
-  avatarUrl: '',
+  avatarKey: '',
   mobile: '',
   email: '',
   roleIds: [],
@@ -98,7 +98,7 @@ function resetForm() {
   form.username = '';
   form.realName = '';
   form.gender = undefined;
-  form.avatarUrl = '';
+  form.avatarKey = '';
   form.mobile = '';
   form.email = '';
   form.roleIds = [];
@@ -111,7 +111,7 @@ function fillForm(user: {
   username: string;
   realName?: string;
   gender?: Gender;
-  avatarUrl?: string;
+  avatarKey?: string;
   mobile?: string;
   email?: string;
   roles?: RoleBriefItem[];
@@ -120,7 +120,7 @@ function fillForm(user: {
   form.username = user.username;
   form.realName = user.realName ?? '';
   form.gender = user.gender;
-  form.avatarUrl = user.avatarUrl ?? '';
+  form.avatarKey = user.avatarKey ?? '';
   form.mobile = user.mobile ?? '';
   form.email = user.email ?? '';
   form.roleIds = user.roles?.map((role) => role.id) ?? [];
@@ -139,7 +139,7 @@ function buildPayload(): UserUpdatePayload {
     username: form.username.trim(),
     realName: form.realName.trim(),
     gender,
-    avatarUrl: form.avatarUrl.trim(),
+    avatarKey: form.avatarKey.trim(),
     mobile: form.mobile.trim(),
     email: form.email.trim(),
     roleIds: form.roleIds,

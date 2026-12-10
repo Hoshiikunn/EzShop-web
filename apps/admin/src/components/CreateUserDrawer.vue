@@ -30,7 +30,7 @@ const canManageRoleOptions = computed(() =>
 
 const enabledRoles = computed(() => roleOptions.value.filter((role) => role.status === 1));
 
-type CreateUserForm = Omit<UserCreatePayload, 'avatarUrl' | 'gender'> & {
+type CreateUserForm = Omit<UserCreatePayload, 'avatarKey' | 'gender'> & {
   gender: Gender | undefined;
   roleIds: RoleId[];
   mobile: string;
