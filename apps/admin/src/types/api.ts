@@ -51,7 +51,7 @@ export interface UserPageItem {
   id: UserId;
   username: string;
   realName?: string;
-  avatarUrl?: string;
+  avatarKey?: string;
   gender?: Gender;
   mobile?: string;
   status: 0 | 1;
@@ -71,7 +71,7 @@ export interface UserCreatePayload {
   username: string;
   realName: string;
   gender: Gender;
-  avatarUrl?: string;
+  avatarKey?: string;
   mobile?: string;
   email?: string;
   roleIds?: RoleId[];
@@ -95,7 +95,7 @@ export interface ProfileInfo {
   id: UserId;
   username: string;
   realName?: string;
-  avatarUrl?: string;
+  avatarKey?: string;
   gender?: Gender;
   mobile?: string;
   email?: string;
@@ -103,6 +103,12 @@ export interface ProfileInfo {
   lastLoginTime?: string;
   createTime?: string;
 }
+
+export interface OssUploadResult {
+  objectKey: string;
+  url: string;
+}
+
 
 export interface ProfileChangePasswordPayload {
   oldPassword: string;

@@ -2,7 +2,7 @@
 import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { storeToRefs } from 'pinia';
 import { ElMessage, type FormInstance, type FormRules } from 'element-plus';
-import { RefreshCw } from 'lucide-vue-next';
+import { Camera, RefreshCw } from 'lucide-vue-next';
 import { useRouter } from 'vue-router';
 import { profileApi } from '@/api/profile';
 import { useAuthStore } from '@/stores/auth';
@@ -23,6 +23,8 @@ const rolesLoading = ref(false);
 const rolesError = ref('');
 const passwordSubmitting = ref(false);
 const usernameSubmitting = ref(false);
+const avatarInputRef = ref<HTMLInputElement>();
+const avatarUploading = ref(false);
 
 const usernameForm = reactive({
   newUsername: '',
@@ -121,6 +123,50 @@ async function retryProfile() {
   await Promise.allSettled([profileStore.fetchProfile(true), loadRoles()]);
 }
 
+function triggerAvatarSelect() {
+  if (avatarUploading.value) {
+    return;
+  }
+
+  avatarInputRef.value?.click();
+}
+
+function handleAvatarChange(event: Event) {
+  const input = event.target as HTMLInputElement;
+  const file = input.files?.[0];
+  input.value = '';
+
+  if (!file) {
+    return;
+  }
+
+  if (file.type !== 'image/jpeg' && file.type !== 'image/png') {
+    ElMessage.warning('仅支持 JPG / PNG 图片');
+    return;
+  }
+
+  if (file.size > 2 * 1024 * 1024) {
+    ElMessage.warning('头像大小不能超过 2MB');
+    return;
+  }
+
+  void uploadAvatar(file);
+}
+
+async function uploadAvatar(file: File) {
+  avatarUploading.value = true;
+
+  try {
+    await profileApi.changeAvatar(file);
+    ElMessage.success('头像已更换');
+    await profileStore.fetchProfile(true);
+  } catch (error) {
+    ElMessage.error(error instanceof Error ? error.message : '头像更换失败');
+  } finally {
+    avatarUploading.value = false;
+  }
+}
+
 async function submitUsername() {
   if (usernameSubmitting.value) {
     return;
@@ -196,11 +242,30 @@ onMounted(() => {
     <div v-loading="profileLoading" class="panel profile-panel">
       <template v-if="profile">
         <div class="profile-header">
-          <UserAvatar
-            :src="profile.avatarUrl"
-            :name="profile.realName || profile.username"
-            :size="68"
-            alt="当前用户头像"
+          <button
+            class="avatar-action"
+            type="button"
+            aria-label="更换头像"
+            :disabled="avatarUploading"
+            @click="triggerAvatarSelect"
+          >
+            <UserAvatar
+              :src="profile.avatarKey"
+              :name="profile.realName || profile.username"
+              :size="68"
+              alt="当前用户头像"
+            />
+            <span class="avatar-overlay" :class="{ 'is-uploading': avatarUploading }">
+              <Camera :size="18" />
+              <span>{{ avatarUploading ? '上传中' : '更换头像' }}</span>
+            </span>
+          </button>
+          <input
+            ref="avatarInputRef"
+            class="avatar-file-input"
+            type="file"
+            accept=".jpg,.jpeg,.png,image/jpeg,image/png"
+            @change="handleAvatarChange"
           />
 
           <div class="profile-heading">
@@ -387,6 +452,58 @@ onMounted(() => {
   gap: 16px;
   padding-bottom: 22px;
   border-bottom: 1px solid var(--ez-line);
+}
+
+.avatar-action {
+  position: relative;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+}
+
+.avatar-action:disabled {
+  cursor: default;
+}
+
+.avatar-action:focus-visible {
+  outline: 2px solid var(--ez-primary);
+  outline-offset: 3px;
+}
+
+.avatar-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  border-radius: 50%;
+  color: #fff;
+  font-size: 12px;
+  background: rgba(38, 50, 77, 0.6);
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+
+.avatar-action:hover .avatar-overlay,
+.avatar-action:focus-visible .avatar-overlay,
+.avatar-overlay.is-uploading {
+  opacity: 1;
+}
+
+.avatar-file-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 .profile-heading h2 {

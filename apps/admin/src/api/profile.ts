@@ -1,5 +1,6 @@
 import { requestJson } from '@/api/client';
 import type {
+  OssUploadResult,
   ProfileChangePasswordPayload,
   ProfileChangeUsernamePayload,
   ProfileInfo,
@@ -36,6 +37,16 @@ export const profileApi = {
       url: '/admin/profile/change/username',
       method: 'put',
       data: payload,
+    });
+  },
+  changeAvatar(file: File) {
+    const formData = new FormData();
+    formData.append('file', file);
+
+    return requestJson<OssUploadResult>({
+      url: '/admin/profile/change/avatar',
+      method: 'post',
+      data: formData,
     });
   },
 };
