@@ -3,6 +3,7 @@ import { nextTick, reactive, ref, watch } from 'vue';
 import { ElMessage, type FormInstance, type FormRules } from 'element-plus';
 import { sysOssApi } from '@/api/sys-oss';
 import type { OssConfigSavePayload } from '@/types/api';
+import { OSS_PROVIDER_OPTIONS } from '@/utils/oss-providers';
 
 type OssConfigForm = {
   configName: string;
@@ -57,8 +58,7 @@ const rules: FormRules<OssConfigForm> = {
     },
   ],
   provider: [
-    { required: true, message: '请输入服务商', trigger: 'blur' },
-    { max: 32, message: '服务商长度不可超过 32 字符', trigger: 'blur' },
+    { required: true, message: '请选择服务商', trigger: 'change' },
   ],
   endpoint: [
     { required: true, message: '请输入接入域名', trigger: 'blur' },
@@ -190,12 +190,14 @@ watch(visible, (value) => {
       </el-form-item>
 
       <el-form-item label="服务商" prop="provider">
-        <el-input
-          v-model="form.provider"
-          maxlength="32"
-          placeholder="例如：aliyun"
-          autocomplete="off"
-        />
+        <el-select v-model="form.provider" class="provider-select" placeholder="请选择服务商">
+          <el-option
+            v-for="option in OSS_PROVIDER_OPTIONS"
+            :key="option.value"
+            :label="option.label"
+            :value="option.value"
+          />
+        </el-select>
       </el-form-item>
 
       <el-form-item label="接入域名" prop="endpoint">
@@ -341,6 +343,10 @@ watch(visible, (value) => {
 .primary-button:disabled {
   opacity: 0.72;
   cursor: not-allowed;
+}
+
+.provider-select {
+  width: 100%;
 }
 
 @media (max-width: 640px) {
