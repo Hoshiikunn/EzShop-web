@@ -104,6 +104,11 @@ export interface ProfileInfo {
   createTime?: string;
 }
 
+export interface OssUploadResult {
+  objectKey: string;
+  url: string;
+}
+
 
 export interface ProfileChangePasswordPayload {
   oldPassword: string;
