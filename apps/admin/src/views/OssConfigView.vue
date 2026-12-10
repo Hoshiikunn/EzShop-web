@@ -253,44 +253,31 @@ onMounted(() => {
         <el-table-column
           prop="configName"
           label="配置名称"
-          min-width="150"
+          min-width="130"
           show-overflow-tooltip
         />
         <el-table-column
           prop="configKey"
           label="配置键"
-          min-width="130"
+          min-width="120"
           show-overflow-tooltip
         />
         <el-table-column
           prop="provider"
           label="服务商"
-          min-width="110"
+          min-width="100"
           show-overflow-tooltip
         />
         <el-table-column
           prop="endpoint"
           label="接入域名"
-          min-width="220"
+          min-width="180"
           show-overflow-tooltip
         />
-        <el-table-column prop="region" label="地域" min-width="110" show-overflow-tooltip />
         <el-table-column
           prop="bucketName"
           label="存储桶名称"
-          min-width="150"
-          show-overflow-tooltip
-        />
-        <el-table-column
-          prop="prefix"
-          label="对象键前缀"
           min-width="130"
-          show-overflow-tooltip
-        />
-        <el-table-column
-          prop="domain"
-          label="访问域名"
-          min-width="220"
           show-overflow-tooltip
         />
         <el-table-column label="状态" width="90" align="center">
@@ -313,7 +300,7 @@ onMounted(() => {
             </div>
           </template>
         </el-table-column>
-        <el-table-column prop="updateTime" label="更新时间" min-width="170">
+        <el-table-column prop="updateTime" label="更新时间" min-width="160">
           <template #default="{ row }">
             {{ formatDateTime(row.updateTime) }}
           </template>
