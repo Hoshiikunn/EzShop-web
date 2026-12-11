@@ -1,12 +1,16 @@
 export interface OssProviderOption {
   value: string;
   label: string;
+  /** 后端 OSS 客户端是否已接入该服务商 */
+  enabled: boolean;
 }
 
 export const OSS_PROVIDER_OPTIONS: OssProviderOption[] = [
-  { value: 'aliyun', label: '阿里云' },
-  { value: 'qcloud', label: '腾讯云' },
-  { value: 'huawei', label: '华为云' },
-  { value: 'qiniu', label: '七牛云' },
-  { value: 'minio', label: 'MinIO' },
+  { value: 'aliyun', label: '阿里云', enabled: true },
+  { value: 'qcloud', label: '腾讯云', enabled: false },
+  { value: 'huawei', label: '华为云', enabled: false },
+  { value: 'qiniu', label: '七牛云', enabled: false },
+  { value: 'minio', label: 'MinIO', enabled: false },
 ];
+
+export const DEFAULT_OSS_PROVIDER = 'aliyun';

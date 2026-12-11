@@ -3,7 +3,7 @@ import { nextTick, reactive, ref, watch } from 'vue';
 import { ElMessage, type FormInstance, type FormRules } from 'element-plus';
 import { sysOssApi } from '@/api/sys-oss';
 import type { OssConfigItem, OssConfigUpdatePayload } from '@/types/api';
-import { OSS_PROVIDER_OPTIONS } from '@/utils/oss-providers';
+import { DEFAULT_OSS_PROVIDER, OSS_PROVIDER_OPTIONS } from '@/utils/oss-providers';
 
 type OssConfigForm = {
   id: string;
@@ -100,7 +100,7 @@ function resetForm() {
 function fillForm(config: OssConfigItem) {
   form.id = config.id;
   form.configName = config.configName ?? '';
-  form.provider = config.provider ?? '';
+  form.provider = config.provider || DEFAULT_OSS_PROVIDER;
   form.endpoint = config.endpoint ?? '';
   form.region = config.region ?? '';
   form.bucketName = config.bucketName ?? '';
@@ -213,7 +213,13 @@ watch(visible, (value) => {
             :key="option.value"
             :label="option.label"
             :value="option.value"
-          />
+            :disabled="!option.enabled"
+          >
+            <span class="provider-option">
+              <span>{{ option.label }}</span>
+              <span v-if="!option.enabled" class="provider-option-note">暂未支持</span>
+            </span>
+          </el-option>
         </el-select>
       </el-form-item>
 
@@ -344,6 +350,19 @@ watch(visible, (value) => {
 
 .provider-select {
   width: 100%;
+}
+
+.provider-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+}
+
+.provider-option-note {
+  color: var(--ez-muted);
+  font-size: 12px;
 }
 
 @media (max-width: 640px) {
