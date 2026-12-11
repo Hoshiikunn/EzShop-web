@@ -5,7 +5,7 @@ import vue from '@vitejs/plugin-vue';
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
-  const apiTarget = env.VITE_API_PROXY_TARGET || 'http://localhost:13830';
+  const adminApiTarget = env.VITE_ADMIN_API_PROXY_TARGET || 'http://localhost:13830';
   const packageJson = JSON.parse(
     readFileSync(fileURLToPath(new URL('./package.json', import.meta.url)), 'utf8'),
   ) as { version: string };
@@ -23,11 +23,12 @@ export default defineConfig(({ mode }) => {
     server: {
       port: 5173,
       proxy: {
-        '/api': {
-          target: apiTarget,
+        // 后台管理系统后端接口（EzShop-admin），路径本身以 /admin 开头，无需重写
+        '/admin': {
+          target: adminApiTarget,
           changeOrigin: true,
-          rewrite: (path) => path.replace(/^\/api/, ''),
         },
+        // /api 前缀预留给前台系统后端接口（小程序 / H5 商城），接入时再配置代理
       },
     },
   };

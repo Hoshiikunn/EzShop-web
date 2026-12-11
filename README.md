@@ -35,7 +35,7 @@ npm install
 npm run dev:admin
 ```
 
-默认访问地址是 `http://localhost:5173`。开发服务会把 `/api` 代理到 `http://localhost:13830`。
+默认访问地址是 `http://localhost:5173`。开发服务会把 `/admin` 开头的请求代理到 `http://localhost:13830`（EzShop-admin 后端），`/api` 前缀预留给前台系统后端接口。
 
 ## 常用命令
 
