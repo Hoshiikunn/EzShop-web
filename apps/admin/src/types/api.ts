@@ -300,6 +300,7 @@ export interface OperLogPageItem {
   requestParams?: string;
   status: OperLogStatus;
   errorMsg?: string;
+  rootCause?: string;
   elapsedMs?: number;
   createTime?: string;
 }
