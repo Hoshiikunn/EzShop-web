@@ -10,7 +10,8 @@ import type {
 /**
  * OSS 配置接口。
  * 后端契约：GET /admin/sys/oss/config/list · GET /admin/sys/oss/config/{id} ·
- * PUT /admin/sys/oss/config/credential · POST /admin/sys/oss/config/change/status
+ * PUT /admin/sys/oss/config/credential · POST /admin/sys/oss/config/change/status ·
+ * GET /admin/sys/oss/config/check/{id}
  */
 export const sysOssApi = {
   list() {
@@ -57,6 +58,13 @@ export const sysOssApi = {
     return requestJson<null>({
       url: `/admin/sys/oss/config/${id}`,
       method: 'delete',
+    });
+  },
+  check(id: string) {
+    return requestJson<null>({
+      url: `/admin/sys/oss/config/check/${id}`,
+      method: 'get',
+      timeout: 30000,
     });
   },
 };
