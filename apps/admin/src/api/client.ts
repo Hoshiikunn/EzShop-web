@@ -69,6 +69,18 @@ client.interceptors.response.use(
   },
 );
 
+function resolveNetworkErrorMessage(error: AxiosError): string {
+  if (error.code === 'ECONNABORTED' || /timeout/i.test(error.message || '')) {
+    return '请求超时，请稍后重试';
+  }
+
+  if (error.code === 'ERR_NETWORK') {
+    return '网络连接失败，请检查网络后重试';
+  }
+
+  return '网络请求失败';
+}
+
 export async function requestJson<T>(config: AxiosRequestConfig): Promise<T> {
   try {
     const response = await client.request<Result<T>>(config);
@@ -91,7 +103,11 @@ export async function requestJson<T>(config: AxiosRequestConfig): Promise<T> {
         throw new ApiError(payload.code, payload.msg);
       }
 
-      throw new ApiError(error.response?.status ?? 500, error.message || '网络请求失败');
+      if (!error.response) {
+        throw new ApiError(500, resolveNetworkErrorMessage(error));
+      }
+
+      throw new ApiError(error.response.status, error.message || '网络请求失败');
     }
 
     throw new ApiError(500, '发生未知错误');
