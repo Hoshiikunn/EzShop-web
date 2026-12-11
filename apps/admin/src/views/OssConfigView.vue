@@ -156,6 +156,15 @@ async function checkConnectivity() {
   }
 }
 
+function escapeHtmlText(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 async function beforeStatusChange(config: OssConfigItem): Promise<boolean> {
   if (statusChangingId.value) {
     return false;
@@ -210,13 +219,27 @@ async function deleteConfig(config: OssConfigItem) {
   }
 
   try {
-    await ElMessageBox.confirm(
-      `确定要删除配置「${config.configName}」吗？删除后不可恢复。`,
+    const configName = escapeHtmlText(config.configName ?? '');
+    const configKey = escapeHtmlText(config.configKey ?? '');
+
+    await ElMessageBox.prompt(
+      `即将删除配置「${configName}」，删除后不可恢复，已上传的文件将无法正常访问。确认删除请输入该配置的配置键 <span style="color: #d2494a;">${configKey}</span>`,
       '删除配置',
       {
-        confirmButtonText: '删除',
+        confirmButtonText: '确认删除',
         cancelButtonText: '取消',
         type: 'warning',
+        dangerouslyUseHTMLString: true,
+        inputPlaceholder: '请输入配置键',
+        inputValidator: (value: string) => {
+          const typed = value?.trim();
+
+          if (!typed) {
+            return '请输入配置键';
+          }
+
+          return typed === config.configKey?.trim() ? true : '配置键不一致，请重新输入';
+        },
       },
     );
   } catch {
