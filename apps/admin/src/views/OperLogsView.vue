@@ -530,6 +530,10 @@ onMounted(() => {
             </span>
           </div>
           <p class="failure-text">{{ detailLog.errorMsg || '-' }}</p>
+          <div v-if="detailLog.rootCause" class="root-cause">
+            <span class="root-cause-label">根因</span>
+            <span class="root-cause-text">{{ detailLog.rootCause }}</span>
+          </div>
         </div>
 
         <div class="detail-section params-section">
@@ -788,6 +792,24 @@ onMounted(() => {
   overflow-wrap: anywhere;
   color: #d2494a;
   background: #fff5f5;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.root-cause {
+  display: grid;
+  gap: 4px;
+  padding: 10px 12px 12px;
+}
+
+.root-cause-label {
+  color: var(--ez-muted);
+  font-size: 12px;
+}
+
+.root-cause-text {
+  overflow-wrap: anywhere;
+  color: var(--ez-ink);
   font-size: 13px;
   line-height: 1.6;
 }
