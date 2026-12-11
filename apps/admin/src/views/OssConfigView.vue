@@ -44,6 +44,7 @@ const credentialConfigId = ref<string | null>(null);
 const credentialFocusField = ref<'accessKey' | 'secretKey' | null>(null);
 const statusChangingId = ref<string | null>(null);
 const deletingId = ref<string | null>(null);
+const checkingId = ref<string | null>(null);
 
 const detailVisible = ref(false);
 const detailLoading = ref(false);
@@ -133,6 +134,25 @@ async function handleCredentialUpdated(configId: string) {
     } catch (error) {
       ElMessage.error(error instanceof Error ? error.message : 'OSS 配置详情刷新失败');
     }
+  }
+}
+
+async function checkConnectivity() {
+  const configId = detail.value?.id;
+
+  if (checkingId.value || !configId) {
+    return;
+  }
+
+  checkingId.value = configId;
+
+  try {
+    await sysOssApi.check(configId);
+    ElMessage.success('连通性测试通过');
+  } catch (error) {
+    ElMessage.error(error instanceof Error ? error.message : '连通性测试失败');
+  } finally {
+    checkingId.value = null;
   }
 }
 
@@ -357,6 +377,14 @@ onMounted(() => {
               <Info :size="14" />
               配置信息
             </span>
+            <button
+              class="check-button"
+              type="button"
+              :disabled="checkingId === detail.id"
+              @click="checkConnectivity"
+            >
+              {{ checkingId === detail.id ? '测试中' : '连通性测试' }}
+            </button>
           </div>
           <dl class="detail-list">
             <div>
@@ -560,6 +588,29 @@ onMounted(() => {
   gap: 6px;
   font-size: 14px;
   font-weight: 600;
+}
+
+.check-button {
+  flex-shrink: 0;
+  margin-left: auto;
+  height: 26px;
+  padding: 0 9px;
+  border: 1px solid var(--ez-line);
+  border-radius: 6px;
+  color: var(--ez-primary-dark);
+  background: #fff;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.check-button:hover:not(:disabled) {
+  border-color: rgba(56, 102, 242, 0.38);
+  background: #f5f8ff;
+}
+
+.check-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 .detail-list {
