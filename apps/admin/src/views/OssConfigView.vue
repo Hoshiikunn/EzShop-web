@@ -8,6 +8,7 @@ import AddOssConfigDrawer from '@/components/AddOssConfigDrawer.vue';
 import EditOssConfigDrawer from '@/components/EditOssConfigDrawer.vue';
 import ChangeOssConfigCredentialDrawer from '@/components/ChangeOssConfigCredentialDrawer.vue';
 import { formatDateTime } from '@/utils/format';
+import { getOssProviderLabel } from '@/utils/oss-providers';
 import { usePermissionStore } from '@/stores/permissions';
 
 const configs = ref<OssConfigItem[]>([]);
@@ -305,12 +306,11 @@ onMounted(() => {
           min-width="120"
           show-overflow-tooltip
         />
-        <el-table-column
-          prop="provider"
-          label="服务商"
-          min-width="100"
-          show-overflow-tooltip
-        />
+        <el-table-column prop="provider" label="服务商" min-width="100">
+          <template #default="{ row }">
+            <el-tag effect="light">{{ getOssProviderLabel(row.provider) }}</el-tag>
+          </template>
+        </el-table-column>
         <el-table-column
           prop="endpoint"
           label="接入域名"
@@ -424,7 +424,7 @@ onMounted(() => {
             </div>
             <div>
               <dt>服务商</dt>
-              <dd>{{ detail.provider || '-' }}</dd>
+              <dd>{{ getOssProviderLabel(detail.provider || '') || '-' }}</dd>
             </div>
             <div>
               <dt>接入域名</dt>

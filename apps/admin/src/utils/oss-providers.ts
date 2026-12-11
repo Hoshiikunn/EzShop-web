@@ -14,3 +14,9 @@ export const OSS_PROVIDER_OPTIONS: OssProviderOption[] = [
 ];
 
 export const DEFAULT_OSS_PROVIDER = 'aliyun';
+
+export function getOssProviderLabel(provider: string): string {
+  return (
+    OSS_PROVIDER_OPTIONS.find((option) => option.value === provider)?.label ?? provider
+  );
+}
