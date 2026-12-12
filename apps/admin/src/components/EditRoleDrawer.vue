@@ -310,7 +310,7 @@ watch(
   overflow: auto;
   border: 1px solid var(--ez-line);
   border-radius: 10px;
-  background: #f8faff;
+  background: var(--ez-surface-soft);
 }
 
 .menu-tree-panel :deep(.el-tree-node__content) {
@@ -348,8 +348,8 @@ watch(
   padding: 0 16px;
   border: 1px solid var(--ez-line);
   border-radius: 8px;
-  color: #55637f;
-  background: #fff;
+  color: var(--ez-ink-soft);
+  background: var(--ez-surface);
   cursor: pointer;
   transition:
     color 0.2s ease,
@@ -365,9 +365,9 @@ watch(
 }
 
 .ghost-button:hover {
-  color: var(--ez-primary-dark);
-  border-color: rgba(56, 102, 242, 0.4);
-  background: #f6f8ff;
+  color: var(--ez-accent);
+  border-color: var(--ez-accent-line);
+  background: var(--ez-surface-hover);
 }
 
 .primary-button:hover:not(:disabled) {

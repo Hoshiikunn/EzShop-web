@@ -456,7 +456,7 @@ onMounted(() => {
   padding: 24px;
   border: 1px solid var(--ez-line);
   border-radius: 16px;
-  background: #fff;
+  background: var(--ez-surface);
 }
 
 .profile-header {
@@ -616,7 +616,7 @@ onMounted(() => {
 .profile-error p,
 .roles-error p {
   margin: 0;
-  color: #d2494a;
+  color: var(--ez-danger);
 }
 
 .profile-error button,
@@ -628,15 +628,15 @@ onMounted(() => {
   padding: 0 12px;
   border: 1px solid var(--ez-line);
   border-radius: 7px;
-  color: var(--ez-primary-dark);
-  background: #fff;
+  color: var(--ez-accent);
+  background: var(--ez-surface);
   cursor: pointer;
 }
 
 .profile-error button:hover,
 .roles-error button:hover {
-  color: var(--ez-primary-dark);
-  background: #f5f8ff;
+  color: var(--ez-accent);
+  background: var(--ez-surface-hover);
 }
 
 .roles-head h2 {
@@ -662,8 +662,8 @@ onMounted(() => {
   height: 30px;
   padding: 0 12px;
   border-radius: 999px;
-  color: var(--ez-primary-dark);
-  background: #eef3ff;
+  color: var(--ez-accent);
+  background: var(--ez-accent-bg);
   font-size: 13px;
   font-weight: 600;
 }

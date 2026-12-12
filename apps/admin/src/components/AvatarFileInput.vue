@@ -102,8 +102,8 @@ watch(model, (value) => {
   padding: 14px;
   border: 1px dashed var(--ez-line);
   border-radius: 10px;
-  color: #5b6780;
-  background: #f8faff;
+  color: var(--ez-ink-soft);
+  background: var(--ez-surface-soft);
   cursor: pointer;
   transition:
     color 0.2s ease,
@@ -112,9 +112,9 @@ watch(model, (value) => {
 }
 
 .avatar-add:hover {
-  color: var(--ez-primary-dark);
-  border-color: rgba(56, 102, 242, 0.4);
-  background: #f6f8ff;
+  color: var(--ez-accent);
+  border-color: var(--ez-accent-line);
+  background: var(--ez-surface-hover);
 }
 
 .avatar-file {
@@ -126,7 +126,7 @@ watch(model, (value) => {
   border: 1px solid var(--ez-line);
   border-radius: 10px;
   color: var(--ez-ink);
-  background: #f8faff;
+  background: var(--ez-surface-soft);
 }
 
 .avatar-file-info {
@@ -154,8 +154,8 @@ watch(model, (value) => {
   height: 30px;
   border: 1px solid var(--ez-line);
   border-radius: 7px;
-  color: #d2494a;
-  background: #fff;
+  color: var(--ez-danger);
+  background: var(--ez-surface);
   cursor: pointer;
 }
 

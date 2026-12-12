@@ -814,7 +814,7 @@ onMounted(loadUsers);
 .panel {
   border: 1px solid var(--ez-line);
   border-radius: 14px;
-  background: #fff;
+  background: var(--ez-surface);
 }
 
 .filter-panel {
@@ -841,8 +841,8 @@ onMounted(loadUsers);
   padding: 0 13px;
   border: 1px solid var(--ez-line);
   border-radius: 7px;
-  color: #5b6780;
-  background: #fff;
+  color: var(--ez-ink-soft);
+  background: var(--ez-surface);
   cursor: pointer;
   transition:
     color 0.2s ease,
@@ -857,8 +857,8 @@ onMounted(loadUsers);
 }
 
 .action-button:hover {
-  color: var(--ez-primary-dark);
-  border-color: rgba(56, 102, 242, 0.45);
+  color: var(--ez-accent);
+  border-color: var(--ez-accent-line);
 }
 
 .action-button.primary:hover {
@@ -915,10 +915,10 @@ onMounted(loadUsers);
   gap: 7px;
   height: 32px;
   padding: 0 13px;
-  border: 1px solid rgba(210, 73, 74, 0.36);
+  border: 1px solid var(--ez-danger-line);
   border-radius: 7px;
-  color: #d2494a;
-  background: #fff;
+  color: var(--ez-danger);
+  background: var(--ez-surface);
   cursor: pointer;
   transition:
     color 0.2s ease,
@@ -928,8 +928,8 @@ onMounted(loadUsers);
 
 .danger-button:hover:not(:disabled) {
   color: #fff;
-  border-color: #d2494a;
-  background: #d2494a;
+  border-color: var(--ez-danger-fill);
+  background: var(--ez-danger-fill);
 }
 
 .danger-button:disabled {
@@ -959,14 +959,14 @@ onMounted(loadUsers);
   padding: 0 9px;
   border: 1px solid var(--ez-line);
   border-radius: 6px;
-  color: var(--ez-primary-dark);
-  background: #fff;
+  color: var(--ez-accent);
+  background: var(--ez-surface);
   cursor: pointer;
 }
 
 .table-action:hover {
-  border-color: rgba(56, 102, 242, 0.38);
-  background: #f5f8ff;
+  border-color: var(--ez-accent-line);
+  background: var(--ez-surface-hover);
 }
 
 .action-grid {
@@ -986,23 +986,23 @@ onMounted(loadUsers);
 }
 
 .table-action.status-action {
-  color: #8a6116;
+  color: var(--ez-warning);
 }
 
 .table-action.status-action:hover:not(:disabled) {
-  border-color: rgba(138, 97, 22, 0.38);
-  color: #8a6116;
-  background: #fff8e6;
+  border-color: var(--ez-warning-line);
+  color: var(--ez-warning);
+  background: var(--ez-warning-bg);
 }
 
 .table-action.delete-action {
-  color: #d2494a;
+  color: var(--ez-danger);
 }
 
 .table-action.delete-action:hover:not(:disabled) {
-  border-color: rgba(210, 73, 74, 0.38);
-  color: #d2494a;
-  background: #fff5f5;
+  border-color: var(--ez-danger-line);
+  color: var(--ez-danger);
+  background: var(--ez-danger-bg);
 }
 
 .table-action:disabled {
@@ -1042,34 +1042,34 @@ onMounted(loadUsers);
   padding: 0 10px;
   border: 1px solid var(--ez-line);
   border-radius: 7px;
-  color: var(--ez-primary-dark);
-  background: #fff;
+  color: var(--ez-accent);
+  background: var(--ez-surface);
   cursor: pointer;
   white-space: nowrap;
 }
 
 .detail-action-button:hover {
-  border-color: rgba(56, 102, 242, 0.38);
-  background: #f5f8ff;
+  border-color: var(--ez-accent-line);
+  background: var(--ez-surface-hover);
 }
 
 .detail-action-button.status-action {
-  color: #8a6116;
+  color: var(--ez-warning);
 }
 
 .detail-action-button.status-action:hover:not(:disabled) {
-  border-color: rgba(138, 97, 22, 0.38);
-  color: #8a6116;
-  background: #fff8e6;
+  border-color: var(--ez-warning-line);
+  color: var(--ez-warning);
+  background: var(--ez-warning-bg);
 }
 
 .detail-action-button.delete-action {
-  color: #d2494a;
+  color: var(--ez-danger);
 }
 
 .detail-action-button.delete-action:hover:not(:disabled) {
-  border-color: rgba(210, 73, 74, 0.38);
-  background: #fff5f5;
+  border-color: var(--ez-danger-line);
+  background: var(--ez-danger-bg);
 }
 
 .detail-action-button:disabled {
@@ -1078,13 +1078,13 @@ onMounted(loadUsers);
 }
 
 .reset-password-action {
-  color: #8a6116;
+  color: var(--ez-warning);
 }
 
 .reset-password-action:hover:not(:disabled) {
-  border-color: rgba(138, 97, 22, 0.38);
-  color: #8a6116;
-  background: #fff8e6;
+  border-color: var(--ez-warning-line);
+  color: var(--ez-warning);
+  background: var(--ez-warning-bg);
 }
 
 .reset-password-result > p {
@@ -1130,7 +1130,7 @@ onMounted(loadUsers);
   overflow-wrap: anywhere;
   border: 1px solid var(--ez-line);
   border-radius: 8px;
-  background: #f7f9ff;
+  background: var(--ez-surface-soft);
 }
 
 .reset-password-info button {
@@ -1141,8 +1141,8 @@ onMounted(loadUsers);
   padding: 0 10px;
   border: 1px solid var(--ez-line);
   border-radius: 7px;
-  color: var(--ez-primary-dark);
-  background: #fff;
+  color: var(--ez-accent);
+  background: var(--ez-surface);
   cursor: pointer;
 }
 

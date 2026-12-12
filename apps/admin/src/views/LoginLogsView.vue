@@ -319,7 +319,7 @@ onMounted(() => {
 .panel {
   border: 1px solid var(--ez-line);
   border-radius: 14px;
-  background: #fff;
+  background: var(--ez-surface);
 }
 
 .filter-panel {
@@ -346,8 +346,8 @@ onMounted(() => {
   padding: 0 13px;
   border: 1px solid var(--ez-line);
   border-radius: 7px;
-  color: #5b6780;
-  background: #fff;
+  color: var(--ez-ink-soft);
+  background: var(--ez-surface);
   cursor: pointer;
   transition:
     color 0.2s ease,
@@ -362,8 +362,8 @@ onMounted(() => {
 }
 
 .action-button:hover {
-  color: var(--ez-primary-dark);
-  border-color: rgba(56, 102, 242, 0.45);
+  color: var(--ez-accent);
+  border-color: var(--ez-accent-line);
 }
 
 .action-button.primary:hover {
@@ -400,10 +400,10 @@ onMounted(() => {
   gap: 7px;
   height: 32px;
   padding: 0 13px;
-  border: 1px solid rgba(210, 73, 74, 0.36);
+  border: 1px solid var(--ez-danger-line);
   border-radius: 7px;
-  color: #d2494a;
-  background: #fff;
+  color: var(--ez-danger);
+  background: var(--ez-surface);
   cursor: pointer;
   transition:
     color 0.2s ease,
@@ -413,8 +413,8 @@ onMounted(() => {
 
 .danger-button:hover:not(:disabled) {
   color: #fff;
-  border-color: #d2494a;
-  background: #d2494a;
+  border-color: var(--ez-danger-fill);
+  background: var(--ez-danger-fill);
 }
 
 .danger-button:disabled {

@@ -452,7 +452,7 @@ onMounted(() => {
 .panel {
   border: 1px solid var(--ez-line);
   border-radius: 14px;
-  background: #fff;
+  background: var(--ez-surface);
 }
 
 .table-panel {
@@ -535,24 +535,24 @@ onMounted(() => {
   padding: 0 9px;
   border: 1px solid var(--ez-line);
   border-radius: 6px;
-  color: var(--ez-primary-dark);
-  background: #fff;
+  color: var(--ez-accent);
+  background: var(--ez-surface);
   cursor: pointer;
   white-space: nowrap;
 }
 
 .table-action:hover {
-  border-color: rgba(56, 102, 242, 0.38);
-  background: #f5f8ff;
+  border-color: var(--ez-accent-line);
+  background: var(--ez-surface-hover);
 }
 
 .table-action.delete-action {
-  color: #d2494a;
+  color: var(--ez-danger);
 }
 
 .table-action.delete-action:hover:not(:disabled) {
-  border-color: rgba(210, 73, 74, 0.38);
-  background: #fff5f5;
+  border-color: var(--ez-danger-line);
+  background: var(--ez-danger-bg);
 }
 
 .table-action:disabled {
@@ -576,19 +576,19 @@ onMounted(() => {
   padding: 0 10px;
   border: 1px solid var(--ez-line);
   border-radius: 7px;
-  color: var(--ez-primary-dark);
-  background: #fff;
+  color: var(--ez-accent);
+  background: var(--ez-surface);
   cursor: pointer;
   white-space: nowrap;
 }
 
 .detail-action-button.delete-action {
-  color: #d2494a;
+  color: var(--ez-danger);
 }
 
 .detail-action-button.delete-action:hover:not(:disabled) {
-  border-color: rgba(210, 73, 74, 0.38);
-  background: #fff5f5;
+  border-color: var(--ez-danger-line);
+  background: var(--ez-danger-bg);
 }
 
 .detail-action-button:disabled {

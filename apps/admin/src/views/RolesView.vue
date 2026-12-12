@@ -645,7 +645,7 @@ async function handleRoleUpdated(roleId: RoleId) {
 .panel {
   border: 1px solid var(--ez-line);
   border-radius: 14px;
-  background: #fff;
+  background: var(--ez-surface);
 }
 
 .filter-panel {
@@ -672,8 +672,8 @@ async function handleRoleUpdated(roleId: RoleId) {
   padding: 0 13px;
   border: 1px solid var(--ez-line);
   border-radius: 7px;
-  color: #5b6780;
-  background: #fff;
+  color: var(--ez-ink-soft);
+  background: var(--ez-surface);
   cursor: pointer;
   transition:
     color 0.2s ease,
@@ -689,8 +689,8 @@ async function handleRoleUpdated(roleId: RoleId) {
 }
 
 .action-button:hover {
-  color: var(--ez-primary-dark);
-  border-color: rgba(56, 102, 242, 0.45);
+  color: var(--ez-accent);
+  border-color: var(--ez-accent-line);
 }
 
 .action-button.primary:hover {
@@ -747,8 +747,8 @@ async function handleRoleUpdated(roleId: RoleId) {
 .role-key {
   padding: 3px 7px;
   border-radius: 5px;
-  color: var(--ez-primary-dark);
-  background: #f0f4ff;
+  color: var(--ez-accent);
+  background: var(--ez-accent-bg);
   font-size: 12px;
 }
 
@@ -778,25 +778,25 @@ async function handleRoleUpdated(roleId: RoleId) {
   padding: 0 9px;
   border: 1px solid var(--ez-line);
   border-radius: 6px;
-  color: var(--ez-primary-dark);
-  background: #fff;
+  color: var(--ez-accent);
+  background: var(--ez-surface);
   cursor: pointer;
   white-space: nowrap;
 }
 
 .table-action:hover {
-  border-color: rgba(56, 102, 242, 0.38);
-  background: #f5f8ff;
+  border-color: var(--ez-accent-line);
+  background: var(--ez-surface-hover);
 }
 
 .table-action.delete-action {
-  color: #d2494a;
+  color: var(--ez-danger);
 }
 
 .table-action.delete-action:hover:not(:disabled) {
-  border-color: rgba(210, 73, 74, 0.38);
-  color: #d2494a;
-  background: #fff5f5;
+  border-color: var(--ez-danger-line);
+  color: var(--ez-danger);
+  background: var(--ez-danger-bg);
 }
 
 .table-action:disabled {
@@ -836,24 +836,24 @@ async function handleRoleUpdated(roleId: RoleId) {
   padding: 0 10px;
   border: 1px solid var(--ez-line);
   border-radius: 7px;
-  color: var(--ez-primary-dark);
-  background: #fff;
+  color: var(--ez-accent);
+  background: var(--ez-surface);
   cursor: pointer;
 }
 
 .detail-action-button:hover {
-  border-color: rgba(56, 102, 242, 0.38);
-  background: #f5f8ff;
+  border-color: var(--ez-accent-line);
+  background: var(--ez-surface-hover);
 }
 
 .detail-action-button.delete-action {
-  color: #d2494a;
+  color: var(--ez-danger);
 }
 
 .detail-action-button.delete-action:hover:not(:disabled) {
-  border-color: rgba(210, 73, 74, 0.38);
-  color: #d2494a;
-  background: #fff5f5;
+  border-color: var(--ez-danger-line);
+  color: var(--ez-danger);
+  background: var(--ez-danger-bg);
 }
 
 .detail-action-button:disabled {
@@ -914,14 +914,14 @@ async function handleRoleUpdated(roleId: RoleId) {
   padding: 16px;
   border: 1px solid var(--ez-line);
   border-radius: 12px;
-  background: #f8faff;
+  background: var(--ez-surface-soft);
 }
 
 .permission-head {
   display: flex;
   align-items: center;
   gap: 7px;
-  color: var(--ez-primary-dark);
+  color: var(--ez-accent);
 }
 
 .permission-count {

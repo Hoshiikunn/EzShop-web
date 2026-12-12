@@ -98,7 +98,7 @@ function clear() {
   border: 1px solid var(--ez-line);
   border-radius: 7px;
   color: var(--ez-ink);
-  background: #fff;
+  background: var(--ez-surface);
   cursor: pointer;
 }
 
@@ -132,13 +132,13 @@ function clear() {
 }
 
 .icon-option:hover {
-  color: var(--ez-primary-dark);
-  background: #f5f8ff;
+  color: var(--ez-accent);
+  background: var(--ez-surface-hover);
 }
 
 .icon-option.selected {
-  color: var(--ez-primary-dark);
+  color: var(--ez-accent);
   border-color: var(--ez-primary);
-  background: #eef3ff;
+  background: var(--ez-accent-bg);
 }
 </style>

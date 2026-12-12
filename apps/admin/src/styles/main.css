@@ -1,11 +1,190 @@
+/*
+ * 外观令牌：浅色与深色共用同一组变量名，组件只引用变量，不写死颜色。
+ * 深色通过 html 上的 .dark 类生效（与 Element Plus 的深色主题约定一致）。
+ */
 :root {
+  color-scheme: light;
+
+  /* 文字 */
   --ez-ink: #26324d;
+  --ez-ink-soft: #55637f;
   --ez-muted: #75819b;
-  --ez-line: #e4e8f2;
+
+  /* 页面与容器 */
   --ez-page: #f5f7fb;
+  --ez-surface: #ffffff;
+  --ez-surface-raised: #ffffff;
+  --ez-surface-glass: rgba(255, 255, 255, 0.86);
+  --ez-surface-soft: #f8faff;
+  --ez-surface-hover: #f5f8ff;
+  --ez-line: #e4e8f2;
+
+  /* 品牌 */
   --ez-primary: #3866f2;
   --ez-primary-dark: #2b53c8;
   --ez-cyan: #2ba3b8;
+  --ez-accent: #2b53c8;
+  --ez-accent-bg: #eef3ff;
+  --ez-accent-line: rgba(56, 102, 242, 0.38);
+
+  /* 状态 */
+  --ez-success: #217b45;
+  --ez-success-bg: #e7f7ed;
+  --ez-warning: #8a6116;
+  --ez-warning-bg: #fff8e6;
+  --ez-warning-line: rgba(138, 97, 22, 0.38);
+  --ez-danger: #d2494a;
+  --ez-danger-fill: #d2494a;
+  --ez-danger-bg: #fff5f5;
+  --ez-danger-line: rgba(210, 73, 74, 0.38);
+  --ez-info: #12707f;
+  --ez-info-bg: #e4f6f9;
+  --ez-neutral-bg: #eef0f5;
+
+  /* 代码高亮 */
+  --ez-code-key: #0550ae;
+  --ez-code-string: #116329;
+  --ez-code-number: #8250df;
+  --ez-code-literal: #953800;
+}
+
+html.dark {
+  color-scheme: dark;
+
+  --ez-ink: #e6e8ef;
+  --ez-ink-soft: #c2c8d6;
+  --ez-muted: #9aa3b7;
+
+  --ez-page: #12141a;
+  --ez-surface: #1b1e26;
+  --ez-surface-raised: #222630;
+  --ez-surface-glass: rgba(27, 30, 38, 0.86);
+  --ez-surface-soft: #20242d;
+  --ez-surface-hover: #262b36;
+  --ez-line: #303541;
+
+  --ez-accent: #8fa8ff;
+  --ez-accent-bg: rgba(143, 168, 255, 0.14);
+  --ez-accent-line: rgba(143, 168, 255, 0.36);
+
+  --ez-success: #5fbf87;
+  --ez-success-bg: rgba(95, 191, 135, 0.14);
+  --ez-warning: #dcae52;
+  --ez-warning-bg: rgba(220, 174, 82, 0.14);
+  --ez-warning-line: rgba(220, 174, 82, 0.36);
+  --ez-danger: #f28b8b;
+  --ez-danger-bg: rgba(242, 139, 139, 0.13);
+  --ez-danger-line: rgba(242, 139, 139, 0.36);
+  --ez-info: #5cc9d8;
+  --ez-info-bg: rgba(92, 201, 216, 0.14);
+  --ez-neutral-bg: #262b36;
+
+  --ez-code-key: #79c0ff;
+  --ez-code-string: #7ee787;
+  --ez-code-number: #d2a8ff;
+  --ez-code-literal: #ffa657;
+}
+
+/* 深色下让 Element Plus 的组件跟随应用配色，需排在 element-plus/theme-chalk/dark/css-vars.css 之后 */
+html.dark {
+  --el-bg-color: var(--ez-surface);
+  --el-bg-color-page: var(--ez-page);
+  --el-bg-color-overlay: var(--ez-surface-raised);
+  --el-fill-color-blank: var(--ez-surface);
+  --el-fill-color-light: var(--ez-surface-hover);
+  --el-fill-color-lighter: var(--ez-surface-soft);
+  --el-fill-color-extra-light: var(--ez-surface-soft);
+  --el-text-color-primary: var(--ez-ink);
+  --el-text-color-regular: var(--ez-ink-soft);
+  --el-text-color-secondary: var(--ez-muted);
+  --el-text-color-placeholder: var(--ez-muted);
+  --el-text-color-disabled: var(--ez-muted);
+  --el-border-color-darker: #4a505e;
+  --el-border-color-dark: #414756;
+  --el-border-color: #393f4d;
+  --el-border-color-light: #323744;
+  --el-border-color-lighter: #2d323e;
+  --el-border-color-extra-light: #282d38;
+  --el-mask-color: rgba(8, 9, 12, 0.72);
+  --el-mask-color-extra-light: rgba(8, 9, 12, 0.3);
+}
+
+/* 抽屉、弹窗与确认框比页面高出一层 */
+html.dark .el-drawer,
+html.dark .el-dialog,
+html.dark .el-message-box {
+  --el-bg-color: var(--ez-surface-raised);
+}
+
+/*
+ * 手动切换外观时的过渡。
+ * 支持视图过渡的浏览器由浏览器对切换前后的两幅画面做交叉淡入淡出（见 utils/theme.ts），
+ * 不逐个元素重绘；切换按钮不随整页淡入淡出，而是旧图标转出、新图标转入。
+ */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.3s;
+  animation-timing-function: ease-in-out;
+}
+
+::view-transition-old(theme-toggle),
+::view-transition-new(theme-toggle) {
+  mix-blend-mode: normal;
+  animation: none;
+}
+
+::view-transition-old(theme-toggle) {
+  animation: theme-toggle-out 0.2s ease-in forwards;
+}
+
+::view-transition-new(theme-toggle) {
+  animation: theme-toggle-in 0.26s ease-out 0.06s backwards;
+}
+
+@keyframes theme-toggle-out {
+  to {
+    opacity: 0;
+    transform: rotate(60deg) scale(0.6);
+  }
+}
+
+@keyframes theme-toggle-in {
+  from {
+    opacity: 0;
+    transform: rotate(-60deg) scale(0.6);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* 不支持视图过渡时的退路：切换期间对颜色做短暂过渡，页面首次加载不触发 */
+html.theme-switching,
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after {
+  transition:
+    background-color 0.24s ease,
+    border-color 0.24s ease,
+    box-shadow 0.24s ease,
+    outline-color 0.24s ease,
+    color 0.24s ease,
+    fill 0.24s ease,
+    stroke 0.24s ease !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.theme-switching,
+  html.theme-switching *,
+  html.theme-switching *::before,
+  html.theme-switching *::after {
+    transition: none !important;
+  }
 }
 
 * {

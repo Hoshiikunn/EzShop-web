@@ -7,6 +7,7 @@ import { ChevronDown, LogOut, Settings, UserRound } from 'lucide-vue-next';
 import { useAuthStore } from '@/stores/auth';
 import { useNavigationStore } from '@/stores/navigation';
 import SidebarMenu from '@/components/SidebarMenu.vue';
+import ThemeToggle from '@/components/ThemeToggle.vue';
 import UserAvatar from '@/components/UserAvatar.vue';
 import { collectActiveMenuIds } from '@/utils/dynamic-routes';
 import { loadMenuIconOptions } from '@/utils/menu-icons';
@@ -119,33 +120,31 @@ onMounted(() => {
           <p>SpringBoot 后台控制台 · v{{ appVersion }}</p>
         </div>
 
-        <el-dropdown
-          class="account-dropdown"
-          trigger="click"
-          @command="handleAccountCommand"
-        >
-          <button class="account-button" type="button">
-            <UserAvatar
-              :src="profile?.avatarKey"
-              :name="profile?.realName || profile?.username"
-              :size="30"
-              alt="当前用户头像"
-            />
-            <span class="account-name">{{ accountName }}</span>
-            <ChevronDown :size="16" />
-          </button>
+        <div class="topbar-actions">
+          <ThemeToggle />
 
-          <template #dropdown>
-            <el-dropdown-menu>
-              <el-dropdown-item command="profile" :icon="UserRound">
-                个人中心
-              </el-dropdown-item>
-              <el-dropdown-item divided command="logout" :icon="LogOut">
-                退出登录
-              </el-dropdown-item>
-            </el-dropdown-menu>
-          </template>
-        </el-dropdown>
+          <el-dropdown class="account-dropdown" trigger="click" @command="handleAccountCommand">
+            <button class="account-button" type="button">
+              <UserAvatar
+                :src="profile?.avatarKey"
+                :name="profile?.realName || profile?.username"
+                :size="30"
+                alt="当前用户头像"
+              />
+              <span class="account-name">{{ accountName }}</span>
+              <ChevronDown :size="16" />
+            </button>
+
+            <template #dropdown>
+              <el-dropdown-menu>
+                <el-dropdown-item command="profile" :icon="UserRound"> 个人中心 </el-dropdown-item>
+                <el-dropdown-item divided command="logout" :icon="LogOut">
+                  退出登录
+                </el-dropdown-item>
+              </el-dropdown-menu>
+            </template>
+          </el-dropdown>
+        </div>
       </header>
 
       <main class="content">
@@ -170,7 +169,7 @@ onMounted(() => {
   height: 100vh;
   padding: 22px 16px;
   border-right: 1px solid var(--ez-line);
-  background: #fff;
+  background: var(--ez-surface);
 }
 
 .brand {
@@ -218,18 +217,18 @@ onMounted(() => {
   padding: 11px 13px;
   border: 1px solid var(--ez-line);
   border-radius: 10px;
-  background: #f8faff;
+  background: var(--ez-surface-soft);
   box-shadow: 0 1px 2px rgba(46, 65, 104, 0.04);
 }
 
 .version-label {
-  color: #63718d;
+  color: var(--ez-ink-soft);
   font-size: 13px;
   line-height: 1;
 }
 
 .version-value {
-  color: var(--ez-primary-dark);
+  color: var(--ez-accent);
   font-size: 13px;
   font-weight: 700;
   line-height: 1;
@@ -250,7 +249,7 @@ onMounted(() => {
   gap: 16px;
   padding: 22px 32px;
   border-bottom: 1px solid var(--ez-line);
-  background: rgba(255, 255, 255, 0.86);
+  background: var(--ez-surface-glass);
   backdrop-filter: blur(16px);
 }
 
@@ -265,6 +264,12 @@ onMounted(() => {
   font-size: 13px;
 }
 
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
 .account-button {
   display: inline-flex;
   align-items: center;
@@ -274,8 +279,8 @@ onMounted(() => {
   padding: 0 10px 0 4px;
   border: 1px solid var(--ez-line);
   border-radius: 9px;
-  color: #4d5a75;
-  background: #fff;
+  color: var(--ez-ink-soft);
+  background: var(--ez-surface);
   cursor: pointer;
   transition:
     color 0.2s ease,
@@ -284,9 +289,9 @@ onMounted(() => {
 }
 
 .account-button:hover {
-  color: var(--ez-primary-dark);
-  border-color: rgba(56, 102, 242, 0.38);
-  background: #f5f8ff;
+  color: var(--ez-accent);
+  border-color: var(--ez-accent-line);
+  background: var(--ez-surface-hover);
 }
 
 .account-name {
