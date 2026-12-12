@@ -1,7 +1,12 @@
 import { defineStore } from 'pinia';
 import { themeStorage } from '@/utils/theme-storage';
 import type { ThemePreference } from '@/utils/theme-storage';
-import { applyThemeDark, readSystemDark, subscribeSystemDark } from '@/utils/theme';
+import {
+  applyThemeDark,
+  readSystemDark,
+  subscribeSystemDark,
+  switchThemeDark,
+} from '@/utils/theme';
 
 let unsubscribeSystem: (() => void) | null = null;
 
@@ -29,9 +34,13 @@ export const useThemeStore = defineStore('theme', {
       });
     },
     toggle() {
-      this.preference = this.isDark ? 'light' : 'dark';
-      themeStorage.setPreference(this.preference);
-      applyThemeDark(this.isDark);
+      const isDark = !this.isDark;
+
+      themeStorage.setPreference(isDark ? 'dark' : 'light');
+
+      return switchThemeDark(isDark, () => {
+        this.preference = isDark ? 'dark' : 'light';
+      });
     },
   },
 });

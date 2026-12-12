@@ -51,4 +51,12 @@ const actionLabel = computed(() => (isDark.value ? '切换到浅色模式' : '�
   outline: 2px solid var(--ez-primary);
   outline-offset: 2px;
 }
+
+/*
+ * 切换时按钮不随整页淡入淡出，而是单独过渡（旧图标转出、新图标转入），
+ * 对应的动画定义在全局样式 main.css 的 ::view-transition-*(theme-toggle) 中。
+ */
+.theme-toggle {
+  view-transition-name: theme-toggle;
+}
 </style>

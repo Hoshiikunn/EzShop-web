@@ -116,6 +116,77 @@ html.dark .el-message-box {
   --el-bg-color: var(--ez-surface-raised);
 }
 
+/*
+ * 手动切换外观时的过渡。
+ * 支持视图过渡的浏览器由浏览器对切换前后的两幅画面做交叉淡入淡出（见 utils/theme.ts），
+ * 不逐个元素重绘；切换按钮不随整页淡入淡出，而是旧图标转出、新图标转入。
+ */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.3s;
+  animation-timing-function: ease-in-out;
+}
+
+::view-transition-old(theme-toggle),
+::view-transition-new(theme-toggle) {
+  mix-blend-mode: normal;
+  animation: none;
+}
+
+::view-transition-old(theme-toggle) {
+  animation: theme-toggle-out 0.2s ease-in forwards;
+}
+
+::view-transition-new(theme-toggle) {
+  animation: theme-toggle-in 0.26s ease-out 0.06s backwards;
+}
+
+@keyframes theme-toggle-out {
+  to {
+    opacity: 0;
+    transform: rotate(60deg) scale(0.6);
+  }
+}
+
+@keyframes theme-toggle-in {
+  from {
+    opacity: 0;
+    transform: rotate(-60deg) scale(0.6);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* 不支持视图过渡时的退路：切换期间对颜色做短暂过渡，页面首次加载不触发 */
+html.theme-switching,
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after {
+  transition:
+    background-color 0.24s ease,
+    border-color 0.24s ease,
+    box-shadow 0.24s ease,
+    outline-color 0.24s ease,
+    color 0.24s ease,
+    fill 0.24s ease,
+    stroke 0.24s ease !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.theme-switching,
+  html.theme-switching *,
+  html.theme-switching *::before,
+  html.theme-switching *::after {
+    transition: none !important;
+  }
+}
+
 * {
   box-sizing: border-box;
 }
