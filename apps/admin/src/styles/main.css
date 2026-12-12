@@ -1,5 +1,6 @@
 /*
- * 主题令牌：组件只引用变量，不写死颜色。
+ * 外观令牌：浅色与深色共用同一组变量名，组件只引用变量，不写死颜色。
+ * 深色通过 html 上的 .dark 类生效（与 Element Plus 的深色主题约定一致）。
  */
 :root {
   color-scheme: light;
@@ -45,6 +46,74 @@
   --ez-code-string: #116329;
   --ez-code-number: #8250df;
   --ez-code-literal: #953800;
+}
+
+html.dark {
+  color-scheme: dark;
+
+  --ez-ink: #e6e8ef;
+  --ez-ink-soft: #c2c8d6;
+  --ez-muted: #9aa3b7;
+
+  --ez-page: #12141a;
+  --ez-surface: #1b1e26;
+  --ez-surface-raised: #222630;
+  --ez-surface-glass: rgba(27, 30, 38, 0.86);
+  --ez-surface-soft: #20242d;
+  --ez-surface-hover: #262b36;
+  --ez-line: #303541;
+
+  --ez-accent: #8fa8ff;
+  --ez-accent-bg: rgba(143, 168, 255, 0.14);
+  --ez-accent-line: rgba(143, 168, 255, 0.36);
+
+  --ez-success: #5fbf87;
+  --ez-success-bg: rgba(95, 191, 135, 0.14);
+  --ez-warning: #dcae52;
+  --ez-warning-bg: rgba(220, 174, 82, 0.14);
+  --ez-warning-line: rgba(220, 174, 82, 0.36);
+  --ez-danger: #f28b8b;
+  --ez-danger-bg: rgba(242, 139, 139, 0.13);
+  --ez-danger-line: rgba(242, 139, 139, 0.36);
+  --ez-info: #5cc9d8;
+  --ez-info-bg: rgba(92, 201, 216, 0.14);
+  --ez-neutral-bg: #262b36;
+
+  --ez-code-key: #79c0ff;
+  --ez-code-string: #7ee787;
+  --ez-code-number: #d2a8ff;
+  --ez-code-literal: #ffa657;
+}
+
+/* 深色下让 Element Plus 的组件跟随应用配色，需排在 element-plus/theme-chalk/dark/css-vars.css 之后 */
+html.dark {
+  --el-bg-color: var(--ez-surface);
+  --el-bg-color-page: var(--ez-page);
+  --el-bg-color-overlay: var(--ez-surface-raised);
+  --el-fill-color-blank: var(--ez-surface);
+  --el-fill-color-light: var(--ez-surface-hover);
+  --el-fill-color-lighter: var(--ez-surface-soft);
+  --el-fill-color-extra-light: var(--ez-surface-soft);
+  --el-text-color-primary: var(--ez-ink);
+  --el-text-color-regular: var(--ez-ink-soft);
+  --el-text-color-secondary: var(--ez-muted);
+  --el-text-color-placeholder: var(--ez-muted);
+  --el-text-color-disabled: var(--ez-muted);
+  --el-border-color-darker: #4a505e;
+  --el-border-color-dark: #414756;
+  --el-border-color: #393f4d;
+  --el-border-color-light: #323744;
+  --el-border-color-lighter: #2d323e;
+  --el-border-color-extra-light: #282d38;
+  --el-mask-color: rgba(8, 9, 12, 0.72);
+  --el-mask-color-extra-light: rgba(8, 9, 12, 0.3);
+}
+
+/* 抽屉、弹窗与确认框比页面高出一层 */
+html.dark .el-drawer,
+html.dark .el-dialog,
+html.dark .el-message-box {
+  --el-bg-color: var(--ez-surface-raised);
 }
 
 * {
