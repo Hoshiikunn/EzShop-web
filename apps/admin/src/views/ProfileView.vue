@@ -8,6 +8,7 @@ import { profileApi } from '@/api/profile';
 import { useAuthStore } from '@/stores/auth';
 import { useProfileStore } from '@/stores/profile';
 import UserAvatar from '@/components/UserAvatar.vue';
+import AvatarEditorDialog from '@/components/AvatarEditorDialog.vue';
 import type { ProfileChangePasswordPayload, ProfileChangeUsernamePayload } from '@/types/api';
 import { formatDateTime } from '@/utils/format';
 
@@ -25,6 +26,8 @@ const passwordSubmitting = ref(false);
 const usernameSubmitting = ref(false);
 const avatarInputRef = ref<HTMLInputElement>();
 const avatarUploading = ref(false);
+const avatarEditorVisible = ref(false);
+const avatarEditingFile = ref<File | null>(null);
 
 const usernameForm = reactive({
   newUsername: '',
@@ -150,6 +153,11 @@ function handleAvatarChange(event: Event) {
     return;
   }
 
+  avatarEditingFile.value = file;
+  avatarEditorVisible.value = true;
+}
+
+function handleAvatarEditorConfirm(file: File) {
   void uploadAvatar(file);
 }
 
@@ -266,6 +274,11 @@ onMounted(() => {
             type="file"
             accept=".jpg,.jpeg,.png,image/jpeg,image/png"
             @change="handleAvatarChange"
+          />
+          <AvatarEditorDialog
+            v-model="avatarEditorVisible"
+            :file="avatarEditingFile"
+            @confirm="handleAvatarEditorConfirm"
           />
 
           <div class="profile-heading">
