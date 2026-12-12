@@ -1,11 +1,50 @@
+/*
+ * 主题令牌：组件只引用变量，不写死颜色。
+ */
 :root {
+  color-scheme: light;
+
+  /* 文字 */
   --ez-ink: #26324d;
+  --ez-ink-soft: #55637f;
   --ez-muted: #75819b;
-  --ez-line: #e4e8f2;
+
+  /* 页面与容器 */
   --ez-page: #f5f7fb;
+  --ez-surface: #ffffff;
+  --ez-surface-raised: #ffffff;
+  --ez-surface-glass: rgba(255, 255, 255, 0.86);
+  --ez-surface-soft: #f8faff;
+  --ez-surface-hover: #f5f8ff;
+  --ez-line: #e4e8f2;
+
+  /* 品牌 */
   --ez-primary: #3866f2;
   --ez-primary-dark: #2b53c8;
   --ez-cyan: #2ba3b8;
+  --ez-accent: #2b53c8;
+  --ez-accent-bg: #eef3ff;
+  --ez-accent-line: rgba(56, 102, 242, 0.38);
+
+  /* 状态 */
+  --ez-success: #217b45;
+  --ez-success-bg: #e7f7ed;
+  --ez-warning: #8a6116;
+  --ez-warning-bg: #fff8e6;
+  --ez-warning-line: rgba(138, 97, 22, 0.38);
+  --ez-danger: #d2494a;
+  --ez-danger-fill: #d2494a;
+  --ez-danger-bg: #fff5f5;
+  --ez-danger-line: rgba(210, 73, 74, 0.38);
+  --ez-info: #12707f;
+  --ez-info-bg: #e4f6f9;
+  --ez-neutral-bg: #eef0f5;
+
+  /* 代码高亮 */
+  --ez-code-key: #0550ae;
+  --ez-code-string: #116329;
+  --ez-code-number: #8250df;
+  --ez-code-literal: #953800;
 }
 
 * {

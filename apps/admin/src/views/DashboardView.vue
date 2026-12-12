@@ -154,11 +154,12 @@ onBeforeUnmount(() => {
   padding: 28px;
   border: 1px solid var(--ez-line);
   border-radius: 16px;
-  background: radial-gradient(circle at 88% 12%, rgba(56, 102, 242, 0.12), transparent 30%), #fff;
+  background:
+    radial-gradient(circle at 88% 12%, rgba(56, 102, 242, 0.12), transparent 30%), var(--ez-surface);
 }
 
 .eyebrow {
-  color: var(--ez-primary-dark);
+  color: var(--ez-accent);
   font-size: 13px;
   font-weight: 700;
 }
@@ -180,7 +181,7 @@ onBeforeUnmount(() => {
   border: 1px solid var(--ez-line);
   border-radius: 12px;
   text-align: center;
-  background: #f8faff;
+  background: var(--ez-surface-soft);
 }
 
 .clock strong {
@@ -207,7 +208,7 @@ onBeforeUnmount(() => {
   padding: 18px;
   border: 1px solid var(--ez-line);
   border-radius: 12px;
-  background: #fff;
+  background: var(--ez-surface);
 }
 
 .stat-icon {
@@ -219,23 +220,23 @@ onBeforeUnmount(() => {
 }
 
 .stat-icon.primary {
-  color: var(--ez-primary-dark);
-  background: #eef3ff;
+  color: var(--ez-accent);
+  background: var(--ez-accent-bg);
 }
 
 .stat-icon.cyan {
-  color: #12707f;
-  background: #e4f6f9;
+  color: var(--ez-info);
+  background: var(--ez-info-bg);
 }
 
 .stat-icon.success {
-  color: #217b45;
-  background: #e7f7ed;
+  color: var(--ez-success);
+  background: var(--ez-success-bg);
 }
 
 .stat-icon.muted {
-  color: #5d6880;
-  background: #eef0f5;
+  color: var(--ez-ink-soft);
+  background: var(--ez-neutral-bg);
 }
 
 .stat-card span {
@@ -254,7 +255,7 @@ onBeforeUnmount(() => {
   padding: 22px;
   border: 1px solid var(--ez-line);
   border-radius: 16px;
-  background: #fff;
+  background: var(--ez-surface);
 }
 
 .panel-head h3 {
@@ -299,15 +300,15 @@ onBeforeUnmount(() => {
 .badge {
   padding: 5px 10px;
   border-radius: 999px;
-  color: #217b45;
-  background: #e7f7ed;
+  color: var(--ez-success);
+  background: var(--ez-success-bg);
   font-size: 12px;
   white-space: nowrap;
 }
 
 .badge.reserved {
-  color: #8a6116;
-  background: #fdf1d9;
+  color: var(--ez-warning);
+  background: var(--ez-warning-bg);
 }
 
 @media (max-width: 920px) {

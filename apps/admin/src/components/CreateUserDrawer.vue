@@ -296,7 +296,7 @@ watch(visible, (value) => {
 
 .role-note {
   margin: 8px 0 0;
-  color: #d2494a;
+  color: var(--ez-danger);
   font-size: 12px;
 }
 
@@ -310,8 +310,8 @@ watch(visible, (value) => {
   padding: 0 16px;
   border: 1px solid var(--ez-line);
   border-radius: 8px;
-  color: #55637f;
-  background: #fff;
+  color: var(--ez-ink-soft);
+  background: var(--ez-surface);
   cursor: pointer;
   transition:
     color 0.2s ease,
@@ -327,9 +327,9 @@ watch(visible, (value) => {
 }
 
 .ghost-button:hover {
-  color: var(--ez-primary-dark);
-  border-color: rgba(56, 102, 242, 0.4);
-  background: #f6f8ff;
+  color: var(--ez-accent);
+  border-color: var(--ez-accent-line);
+  background: var(--ez-surface-hover);
 }
 
 .primary-button:hover:not(:disabled) {
@@ -361,8 +361,8 @@ watch(visible, (value) => {
   width: 58px;
   height: 58px;
   border-radius: 50%;
-  color: #217b45;
-  background: #e7f7ed;
+  color: var(--ez-success);
+  background: var(--ez-success-bg);
 }
 
 .success-panel h2 {
@@ -409,7 +409,7 @@ watch(visible, (value) => {
   overflow-wrap: anywhere;
   border: 1px solid var(--ez-line);
   border-radius: 8px;
-  background: #f7f9ff;
+  background: var(--ez-surface-soft);
 }
 
 .created-info button {
@@ -420,8 +420,8 @@ watch(visible, (value) => {
   padding: 0 10px;
   border: 1px solid var(--ez-line);
   border-radius: 7px;
-  color: var(--ez-primary-dark);
-  background: #fff;
+  color: var(--ez-accent);
+  background: var(--ez-surface);
   cursor: pointer;
 }
 

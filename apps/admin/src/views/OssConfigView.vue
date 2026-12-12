@@ -224,7 +224,7 @@ async function deleteConfig(config: OssConfigItem) {
     const configKey = escapeHtmlText(config.configKey ?? '');
 
     await ElMessageBox.prompt(
-      `即将删除配置「${configName}」，删除后不可恢复，已上传的文件将无法正常访问。确认删除请输入该配置的配置键 <span style="color: #d2494a;">${configKey}</span>`,
+      `即将删除配置「${configName}」，删除后不可恢复，已上传的文件将无法正常访问。确认删除请输入该配置的配置键 <span style="color: var(--ez-danger)">${configKey}</span>`,
       '删除配置',
       {
         confirmButtonText: '确认删除',
@@ -520,7 +520,7 @@ onMounted(() => {
 .panel {
   border: 1px solid var(--ez-line);
   border-radius: 14px;
-  background: #fff;
+  background: var(--ez-surface);
 }
 
 .table-panel {
@@ -553,14 +553,14 @@ onMounted(() => {
   padding: 0 9px;
   border: 1px solid var(--ez-line);
   border-radius: 6px;
-  color: var(--ez-primary-dark);
-  background: #fff;
+  color: var(--ez-accent);
+  background: var(--ez-surface);
   cursor: pointer;
 }
 
 .table-action:hover {
-  border-color: rgba(56, 102, 242, 0.38);
-  background: #f5f8ff;
+  border-color: var(--ez-accent-line);
+  background: var(--ez-surface-hover);
 }
 
 .header-actions {
@@ -607,7 +607,7 @@ onMounted(() => {
   gap: 12px;
   padding: 10px 12px;
   border-bottom: 1px solid var(--ez-line);
-  background: #fbfcff;
+  background: var(--ez-surface-soft);
 }
 
 .section-title {
@@ -625,15 +625,15 @@ onMounted(() => {
   padding: 0 9px;
   border: 1px solid var(--ez-line);
   border-radius: 6px;
-  color: var(--ez-primary-dark);
-  background: #fff;
+  color: var(--ez-accent);
+  background: var(--ez-surface);
   cursor: pointer;
   font-size: 12px;
 }
 
 .check-button:hover:not(:disabled) {
-  border-color: rgba(56, 102, 242, 0.38);
-  background: #f5f8ff;
+  border-color: var(--ez-accent-line);
+  background: var(--ez-surface-hover);
 }
 
 .check-button:disabled {
@@ -688,15 +688,15 @@ onMounted(() => {
   padding: 0 9px;
   border: 1px solid var(--ez-line);
   border-radius: 6px;
-  color: var(--ez-primary-dark);
-  background: #fff;
+  color: var(--ez-accent);
+  background: var(--ez-surface);
   cursor: pointer;
   font-size: 12px;
 }
 
 .credential-change:hover {
-  border-color: rgba(56, 102, 242, 0.38);
-  background: #f5f8ff;
+  border-color: var(--ez-accent-line);
+  background: var(--ez-surface-hover);
 }
 
 .status-cell {
@@ -717,13 +717,13 @@ onMounted(() => {
 }
 
 .table-action.delete-action {
-  color: #d2494a;
+  color: var(--ez-danger);
 }
 
 .table-action.delete-action:hover:not(:disabled) {
-  border-color: rgba(210, 73, 74, 0.38);
-  color: #d2494a;
-  background: #fff5f5;
+  border-color: var(--ez-danger-line);
+  color: var(--ez-danger);
+  background: var(--ez-danger-bg);
 }
 
 .table-action:disabled {

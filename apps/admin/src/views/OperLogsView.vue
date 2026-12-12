@@ -569,7 +569,7 @@ onMounted(() => {
 .panel {
   border: 1px solid var(--ez-line);
   border-radius: 14px;
-  background: #fff;
+  background: var(--ez-surface);
 }
 
 .filter-panel {
@@ -600,8 +600,8 @@ onMounted(() => {
   padding: 0 13px;
   border: 1px solid var(--ez-line);
   border-radius: 7px;
-  color: #5b6780;
-  background: #fff;
+  color: var(--ez-ink-soft);
+  background: var(--ez-surface);
   cursor: pointer;
   transition:
     color 0.2s ease,
@@ -616,8 +616,8 @@ onMounted(() => {
 }
 
 .action-button:hover {
-  color: var(--ez-primary-dark);
-  border-color: rgba(56, 102, 242, 0.45);
+  color: var(--ez-accent);
+  border-color: var(--ez-accent-line);
 }
 
 .action-button.primary:hover {
@@ -654,10 +654,10 @@ onMounted(() => {
   gap: 7px;
   height: 32px;
   padding: 0 13px;
-  border: 1px solid rgba(210, 73, 74, 0.36);
+  border: 1px solid var(--ez-danger-line);
   border-radius: 7px;
-  color: #d2494a;
-  background: #fff;
+  color: var(--ez-danger);
+  background: var(--ez-surface);
   cursor: pointer;
   transition:
     color 0.2s ease,
@@ -667,8 +667,8 @@ onMounted(() => {
 
 .danger-button:hover:not(:disabled) {
   color: #fff;
-  border-color: #d2494a;
-  background: #d2494a;
+  border-color: var(--ez-danger-fill);
+  background: var(--ez-danger-fill);
 }
 
 .danger-button:disabled {
@@ -685,14 +685,14 @@ onMounted(() => {
   padding: 0 9px;
   border: 1px solid var(--ez-line);
   border-radius: 6px;
-  color: var(--ez-primary-dark);
-  background: #fff;
+  color: var(--ez-accent);
+  background: var(--ez-surface);
   cursor: pointer;
 }
 
 .table-action:hover {
-  border-color: rgba(56, 102, 242, 0.38);
-  background: #f5f8ff;
+  border-color: var(--ez-accent-line);
+  background: var(--ez-surface-hover);
 }
 
 .pagination-row {
@@ -745,7 +745,7 @@ onMounted(() => {
   gap: 12px;
   padding: 10px 12px;
   border-bottom: 1px solid var(--ez-line);
-  background: #fbfcff;
+  background: var(--ez-surface-soft);
 }
 
 .section-title {
@@ -768,14 +768,14 @@ onMounted(() => {
   padding: 0 10px;
   border: 1px solid var(--ez-line);
   border-radius: 6px;
-  color: var(--ez-primary-dark);
-  background: #fff;
+  color: var(--ez-accent);
+  background: var(--ez-surface);
   cursor: pointer;
 }
 
 .copy-button:hover {
-  border-color: rgba(56, 102, 242, 0.38);
-  background: #f5f8ff;
+  border-color: var(--ez-accent-line);
+  background: var(--ez-surface-hover);
 }
 
 .params-block {
@@ -785,7 +785,7 @@ onMounted(() => {
   overflow: auto;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  background: #f7f9ff;
+  background: var(--ez-surface-soft);
   font-size: 13px;
   line-height: 1.6;
 }
@@ -795,8 +795,8 @@ onMounted(() => {
   padding: 12px;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  color: #d2494a;
-  background: #fff5f5;
+  color: var(--ez-danger);
+  background: var(--ez-danger-bg);
   font-size: 13px;
   line-height: 1.6;
 }
@@ -820,19 +820,19 @@ onMounted(() => {
 }
 
 .token-key {
-  color: #0550ae;
+  color: var(--ez-code-key);
 }
 
 .token-string {
-  color: #116329;
+  color: var(--ez-code-string);
 }
 
 .token-number {
-  color: #8250df;
+  color: var(--ez-code-number);
 }
 
 .token-literal {
-  color: #953800;
+  color: var(--ez-code-literal);
 }
 
 @media (max-width: 760px) {

@@ -92,7 +92,7 @@ function hasActiveChild(item: SidebarMenuItem): boolean {
   padding: 0 12px;
   border: 0;
   border-radius: 10px;
-  color: #626f8a;
+  color: var(--ez-ink-soft);
   text-align: left;
   text-decoration: none;
   background: transparent;
@@ -111,8 +111,8 @@ function hasActiveChild(item: SidebarMenuItem): boolean {
 
 .sidebar-link:hover,
 .sidebar-link.active {
-  color: var(--ez-primary-dark);
-  background: #eef3ff;
+  color: var(--ez-accent);
+  background: var(--ez-accent-bg);
 }
 
 .sidebar-group-toggle {
@@ -124,8 +124,8 @@ function hasActiveChild(item: SidebarMenuItem): boolean {
 }
 
 .sidebar-group-toggle.is-active-ancestor {
-  color: var(--ez-primary-dark);
-  background: #f0f5ff;
+  color: var(--ez-accent);
+  background: var(--ez-surface-hover);
 }
 
 .sidebar-menu .sidebar-menu {
