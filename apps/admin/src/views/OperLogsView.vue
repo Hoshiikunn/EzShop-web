@@ -368,6 +368,7 @@ onMounted(() => {
         row-key="id"
         class="oper-log-table"
         @selection-change="handleSelectionChange"
+        @row-click="openDetail"
       >
         <el-table-column v-if="canDeleteOperLogs" type="selection" width="44" />
         <el-table-column prop="id" label="日志 ID" min-width="190" show-overflow-tooltip />
@@ -573,6 +574,10 @@ onMounted(() => {
 
 .filter-panel {
   padding: 20px 20px 2px;
+}
+
+.oper-log-table :deep(tbody tr) {
+  cursor: pointer;
 }
 
 .filter-form :deep(.el-form-item) {
