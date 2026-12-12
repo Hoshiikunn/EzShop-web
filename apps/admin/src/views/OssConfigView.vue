@@ -289,6 +289,7 @@ onMounted(() => {
         :data="configs"
         row-key="id"
         class="oss-config-table"
+        @row-click="openDetail"
       >
         <template #empty>
           <el-empty description="暂无配置" :image-size="72" />
@@ -325,7 +326,7 @@ onMounted(() => {
         />
         <el-table-column label="状态" width="90" align="center">
           <template #default="{ row }">
-            <div class="status-cell">
+            <div class="status-cell" @click.stop>
               <el-switch
                 v-if="canChangeOssStatus"
                 :model-value="row.status"
@@ -524,6 +525,10 @@ onMounted(() => {
 
 .table-panel {
   padding: 8px 20px 20px;
+}
+
+.oss-config-table :deep(tbody tr) {
+  cursor: pointer;
 }
 
 .table-header {
