@@ -7,6 +7,7 @@ import { ChevronDown, LogOut, Settings, UserRound } from 'lucide-vue-next';
 import { useAuthStore } from '@/stores/auth';
 import { useNavigationStore } from '@/stores/navigation';
 import SidebarMenu from '@/components/SidebarMenu.vue';
+import ThemeToggle from '@/components/ThemeToggle.vue';
 import UserAvatar from '@/components/UserAvatar.vue';
 import { collectActiveMenuIds } from '@/utils/dynamic-routes';
 import { loadMenuIconOptions } from '@/utils/menu-icons';
@@ -119,33 +120,31 @@ onMounted(() => {
           <p>SpringBoot 后台控制台 · v{{ appVersion }}</p>
         </div>
 
-        <el-dropdown
-          class="account-dropdown"
-          trigger="click"
-          @command="handleAccountCommand"
-        >
-          <button class="account-button" type="button">
-            <UserAvatar
-              :src="profile?.avatarKey"
-              :name="profile?.realName || profile?.username"
-              :size="30"
-              alt="当前用户头像"
-            />
-            <span class="account-name">{{ accountName }}</span>
-            <ChevronDown :size="16" />
-          </button>
+        <div class="topbar-actions">
+          <ThemeToggle />
 
-          <template #dropdown>
-            <el-dropdown-menu>
-              <el-dropdown-item command="profile" :icon="UserRound">
-                个人中心
-              </el-dropdown-item>
-              <el-dropdown-item divided command="logout" :icon="LogOut">
-                退出登录
-              </el-dropdown-item>
-            </el-dropdown-menu>
-          </template>
-        </el-dropdown>
+          <el-dropdown class="account-dropdown" trigger="click" @command="handleAccountCommand">
+            <button class="account-button" type="button">
+              <UserAvatar
+                :src="profile?.avatarKey"
+                :name="profile?.realName || profile?.username"
+                :size="30"
+                alt="当前用户头像"
+              />
+              <span class="account-name">{{ accountName }}</span>
+              <ChevronDown :size="16" />
+            </button>
+
+            <template #dropdown>
+              <el-dropdown-menu>
+                <el-dropdown-item command="profile" :icon="UserRound"> 个人中心 </el-dropdown-item>
+                <el-dropdown-item divided command="logout" :icon="LogOut">
+                  退出登录
+                </el-dropdown-item>
+              </el-dropdown-menu>
+            </template>
+          </el-dropdown>
+        </div>
       </header>
 
       <main class="content">
@@ -263,6 +262,12 @@ onMounted(() => {
   margin: 4px 0 0;
   color: var(--ez-muted);
   font-size: 13px;
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 
 .account-button {
