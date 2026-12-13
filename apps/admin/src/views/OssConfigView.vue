@@ -318,6 +318,7 @@ onMounted(() => {
           min-width="180"
           show-overflow-tooltip
         />
+        <el-table-column prop="region" label="地域" min-width="100" show-overflow-tooltip />
         <el-table-column
           prop="bucketName"
           label="存储桶名称"

@@ -288,6 +288,18 @@ onMounted(() => {
             <span v-else>-</span>
           </template>
         </el-table-column>
+        <el-table-column label="打开方式" min-width="90" align="center">
+          <template #default="{ row }">
+            <el-tag
+              v-if="row.menuType === 'C' && row.openStyle !== undefined"
+              :type="row.openStyle === 1 ? 'warning' : 'info'"
+              effect="light"
+            >
+              {{ row.openStyle === 1 ? '外部' : '内部' }}
+            </el-tag>
+            <span v-else>-</span>
+          </template>
+        </el-table-column>
         <el-table-column
           v-if="canShowMenuActions"
           label="操作"

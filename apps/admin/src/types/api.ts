@@ -56,14 +56,14 @@ export interface UserPageItem {
   mobile?: string;
   status: 0 | 1;
   createTime?: string;
-}
-
-export interface UserInfo extends UserPageItem {
   email?: string;
   isSuperAdmin?: 0 | 1;
   lastLoginIp?: string;
   lastLoginTime?: string;
   updateTime?: string;
+}
+
+export interface UserInfo extends UserPageItem {
   roles?: RoleBriefItem[];
 }
 
@@ -187,6 +187,9 @@ export interface MenuTreeNode {
   icon?: string;
   sort?: number;
   visible?: 0 | 1;
+  openStyle?: 0 | 1;
+  createTime?: string;
+  updateTime?: string;
   children: MenuTreeNode[];
 }
 
@@ -201,13 +204,12 @@ export interface MenuItem {
   icon?: string;
   sort?: number;
   visible?: 0 | 1;
-}
-
-export interface MenuInfo extends MenuItem {
   openStyle?: 0 | 1;
   createTime?: string;
   updateTime?: string;
 }
+
+export type MenuInfo = MenuItem;
 
 export interface MenuBasePayload {
   pid: MenuId;
