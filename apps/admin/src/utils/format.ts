@@ -35,3 +35,28 @@ export function formatDuration(milliseconds: number): string {
 
   return days > 0 ? `${days} 天 ${timePart}` : timePart;
 }
+
+export function formatFileSize(bytes?: number | string | null): string {
+  if (bytes === null || bytes === undefined || bytes === '') {
+    return '-';
+  }
+
+  const value = typeof bytes === 'string' ? Number(bytes) : bytes;
+
+  if (!Number.isFinite(value) || value < 0) {
+    return '-';
+  }
+
+  const units = ['B', 'KB', 'MB', 'GB', 'TB'];
+  let size = value;
+  let unitIndex = 0;
+
+  while (size >= 1024 && unitIndex < units.length - 1) {
+    size /= 1024;
+    unitIndex += 1;
+  }
+
+  const text = unitIndex === 0 ? String(size) : String(Math.round(size * 100) / 100);
+
+  return `${text} ${units[unitIndex]}`;
+}
