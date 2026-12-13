@@ -554,7 +554,14 @@ onMounted(loadUsers);
       >
         <el-table-column v-if="canDeleteUser" type="selection" min-width="44" />
         <el-table-column prop="id" label="ID" min-width="170" />
-        <el-table-column prop="username" label="用户名" min-width="130" show-overflow-tooltip sortable />
+        <el-table-column prop="username" label="用户名" min-width="130" show-overflow-tooltip sortable>
+          <template #default="{ row }">
+            {{ row.username }}
+            <el-tag v-if="row.isSuperAdmin === 1" size="small" type="warning" effect="light">
+              超管
+            </el-tag>
+          </template>
+        </el-table-column>
         <el-table-column
           prop="realName"
           label="真实姓名"
@@ -568,6 +575,7 @@ onMounted(loadUsers);
           </template>
         </el-table-column>
         <el-table-column prop="mobile" label="手机号" min-width="130" show-overflow-tooltip />
+        <el-table-column prop="email" label="邮箱" min-width="180" show-overflow-tooltip />
         <el-table-column prop="status" label="状态" min-width="80" sortable>
           <template #default="{ row }">
             <el-tag :type="row.status === 1 ? 'success' : 'danger'" effect="light">
@@ -578,6 +586,11 @@ onMounted(loadUsers);
         <el-table-column prop="createTime" label="创建时间" min-width="170" sortable>
           <template #default="{ row }">
             {{ formatDateTime(row.createTime) }}
+          </template>
+        </el-table-column>
+        <el-table-column prop="lastLoginTime" label="最后登录时间" min-width="170">
+          <template #default="{ row }">
+            {{ formatDateTime(row.lastLoginTime) }}
           </template>
         </el-table-column>
         <el-table-column
