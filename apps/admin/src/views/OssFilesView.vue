@@ -1,0 +1,350 @@
+<script setup lang="ts">
+import { computed, onMounted, reactive, ref } from 'vue';
+import { ElMessage } from 'element-plus';
+import { RefreshCw, Search } from 'lucide-vue-next';
+import { sysOssFileApi } from '@/api/sys-oss-file';
+import type { OssFilePageItem, OssFilePageQuery, OssFileStatus } from '@/types/api';
+import { formatDateTime, formatFileSize } from '@/utils/format';
+import { usePermissionStore } from '@/stores/permissions';
+
+const files = ref<OssFilePageItem[]>([]);
+const total = ref(0);
+const tableLoading = ref(false);
+const permissionStore = usePermissionStore();
+
+const canQueryOssFiles = computed(() => permissionStore.hasPermission('sys:oss:file:page'));
+
+const pagination = reactive({
+  current: 1,
+  size: 10,
+});
+
+const filters = reactive({
+  scene: '',
+  status: undefined as OssFileStatus | undefined,
+  creator: '',
+  objectKey: '',
+  createTimeRange: null as [string, string] | null,
+});
+
+const statusOptions = [
+  { value: 0, label: '待确认', tag: 'warning' },
+  { value: 1, label: '已使用', tag: 'success' },
+  { value: 2, label: '待清理', tag: 'danger' },
+] as const;
+
+function statusLabel(status?: OssFileStatus | null): string {
+  return statusOptions.find((option) => option.value === status)?.label ?? '未知';
+}
+
+function statusTagType(status?: OssFileStatus | null): 'warning' | 'success' | 'danger' | 'info' {
+  return statusOptions.find((option) => option.value === status)?.tag ?? 'info';
+}
+
+function normalizeOptionalStatus(value: OssFileStatus | undefined): OssFileStatus | undefined {
+  return value === 0 || value === 1 || value === 2 ? value : undefined;
+}
+
+function normalizeDateRange(value: [string, string] | null): [string, string] | undefined {
+  if (!value || value.length !== 2) {
+    return undefined;
+  }
+
+  const [begin, end] = value;
+
+  return begin && end ? [begin, end] : undefined;
+}
+
+function buildParams(): OssFilePageQuery {
+  const params: OssFilePageQuery = {
+    current: pagination.current,
+    size: pagination.size,
+  };
+
+  if (filters.scene.trim()) {
+    params.scene = filters.scene.trim();
+  }
+
+  const status = normalizeOptionalStatus(filters.status);
+
+  if (status !== undefined) {
+    params.status = status;
+  }
+
+  if (filters.creator.trim()) {
+    params.creator = filters.creator.trim();
+  }
+
+  if (filters.objectKey.trim()) {
+    params.objectKey = filters.objectKey.trim();
+  }
+
+  const createTimeRange = normalizeDateRange(filters.createTimeRange);
+
+  if (createTimeRange) {
+    [params.createTimeBegin, params.createTimeEnd] = createTimeRange;
+  }
+
+  return params;
+}
+
+async function loadFiles() {
+  if (!canQueryOssFiles.value) {
+    return;
+  }
+
+  tableLoading.value = true;
+
+  try {
+    const page = await sysOssFileApi.page(buildParams());
+    files.value = page.records;
+    total.value = page.total;
+  } catch (error) {
+    ElMessage.error(error instanceof Error ? error.message : '文件记录加载失败');
+  } finally {
+    tableLoading.value = false;
+  }
+}
+
+async function searchFiles() {
+  pagination.current = 1;
+  await loadFiles();
+}
+
+async function resetFilters() {
+  filters.scene = '';
+  filters.status = undefined;
+  filters.creator = '';
+  filters.objectKey = '';
+  filters.createTimeRange = null;
+  pagination.current = 1;
+  await loadFiles();
+}
+
+function handleSizeChange(size: number) {
+  pagination.size = size;
+  pagination.current = 1;
+  void loadFiles();
+}
+
+function handleCurrentChange(current: number) {
+  pagination.current = current;
+  void loadFiles();
+}
+
+onMounted(() => {
+  void loadFiles();
+});
+</script>
+
+<template>
+  <section class="oss-files-page">
+    <div class="panel filter-panel">
+      <el-form inline class="filter-form" @submit.prevent="searchFiles">
+        <el-form-item label="上传场景">
+          <el-input
+            v-model="filters.scene"
+            placeholder="精确匹配"
+            clearable
+            maxlength="32"
+            class="filter-input"
+          />
+        </el-form-item>
+
+        <el-form-item label="状态">
+          <el-select v-model="filters.status" placeholder="全部" clearable class="filter-select">
+            <el-option
+              v-for="option in statusOptions"
+              :key="option.value"
+              :label="option.label"
+              :value="option.value"
+            />
+          </el-select>
+        </el-form-item>
+
+        <el-form-item label="上传人 ID">
+          <el-input
+            v-model="filters.creator"
+            placeholder="精确匹配"
+            clearable
+            maxlength="20"
+            class="filter-input"
+          />
+        </el-form-item>
+
+        <el-form-item label="对象键">
+          <el-input
+            v-model="filters.objectKey"
+            placeholder="模糊搜索"
+            clearable
+            maxlength="255"
+            class="filter-input"
+          />
+        </el-form-item>
+
+        <el-form-item label="上传时间">
+          <el-date-picker
+            v-model="filters.createTimeRange"
+            type="datetimerange"
+            range-separator="至"
+            start-placeholder="开始时间"
+            end-placeholder="结束时间"
+            value-format="YYYY-MM-DD HH:mm:ss"
+          />
+        </el-form-item>
+
+        <el-form-item>
+          <button class="action-button primary" type="submit">
+            <Search :size="16" />
+            查询
+          </button>
+          <button class="action-button" type="button" @click="resetFilters">
+            <RefreshCw :size="16" />
+            重置
+          </button>
+        </el-form-item>
+      </el-form>
+    </div>
+
+    <div class="panel table-panel">
+      <div class="table-header">
+        <h2>文件记录列表</h2>
+      </div>
+
+      <el-table v-loading="tableLoading" :data="files" row-key="id" class="oss-file-table">
+        <el-table-column prop="id" label="文件 ID" min-width="190" show-overflow-tooltip />
+        <el-table-column prop="configKey" label="配置键" min-width="110" show-overflow-tooltip />
+        <el-table-column prop="scene" label="上传场景" min-width="100" show-overflow-tooltip />
+        <el-table-column prop="objectKey" label="对象键" min-width="240" show-overflow-tooltip />
+        <el-table-column prop="mediaType" label="介质类型" min-width="100" show-overflow-tooltip />
+        <el-table-column prop="extension" label="扩展名" min-width="80" />
+        <el-table-column prop="size" label="文件大小" min-width="100">
+          <template #default="{ row }">
+            {{ formatFileSize(row.size) }}
+          </template>
+        </el-table-column>
+        <el-table-column label="状态" min-width="90">
+          <template #default="{ row }">
+            <el-tag :type="statusTagType(row.status)" effect="light">
+              {{ statusLabel(row.status) }}
+            </el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column prop="creatorName" label="上传人" min-width="110" show-overflow-tooltip />
+        <el-table-column prop="createTime" label="上传时间" min-width="170">
+          <template #default="{ row }">
+            {{ formatDateTime(row.createTime) }}
+          </template>
+        </el-table-column>
+      </el-table>
+
+      <div class="pagination-row">
+        <el-pagination
+          v-model:current-page="pagination.current"
+          v-model:page-size="pagination.size"
+          :total="total"
+          :page-sizes="[10, 20, 50, 100]"
+          layout="total, sizes, prev, pager, next, jumper"
+          @size-change="handleSizeChange"
+          @current-change="handleCurrentChange"
+        />
+      </div>
+    </div>
+  </section>
+</template>
+
+<style scoped>
+.oss-files-page {
+  display: grid;
+  gap: 18px;
+}
+
+.panel {
+  border: 1px solid var(--ez-line);
+  border-radius: 14px;
+  background: var(--ez-surface);
+}
+
+.filter-panel {
+  padding: 20px 20px 2px;
+}
+
+.filter-form :deep(.el-form-item) {
+  margin-bottom: 18px;
+}
+
+.filter-input {
+  width: 190px;
+}
+
+.filter-select {
+  width: 130px;
+}
+
+.action-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 32px;
+  padding: 0 13px;
+  border: 1px solid var(--ez-line);
+  border-radius: 7px;
+  color: var(--ez-ink-soft);
+  background: var(--ez-surface);
+  cursor: pointer;
+  transition:
+    color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.action-button.primary {
+  margin-right: 8px;
+  color: #fff;
+  border-color: var(--ez-primary);
+  background: var(--ez-primary);
+}
+
+.action-button:hover {
+  color: var(--ez-accent);
+  border-color: var(--ez-accent-line);
+}
+
+.action-button.primary:hover {
+  color: #fff;
+  background: var(--ez-primary-dark);
+}
+
+.table-panel {
+  padding: 8px 20px 20px;
+}
+
+.table-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 0;
+}
+
+.table-header h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.pagination-row {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 16px;
+}
+
+@media (max-width: 760px) {
+  .filter-input,
+  .filter-select {
+    width: 100%;
+  }
+
+  .pagination-row {
+    justify-content: center;
+  }
+}
+</style>

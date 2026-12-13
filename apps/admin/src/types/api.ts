@@ -109,7 +109,6 @@ export interface OssUploadResult {
   url: string;
 }
 
-
 export interface ProfileChangePasswordPayload {
   oldPassword: string;
   newPassword: string;
@@ -237,10 +236,7 @@ export interface MenuPermissionPayload extends MenuBasePayload {
   perms: string;
 }
 
-export type MenuCreatePayload =
-  | MenuDirectoryPayload
-  | MenuPagePayload
-  | MenuPermissionPayload;
+export type MenuCreatePayload = MenuDirectoryPayload | MenuPagePayload | MenuPermissionPayload;
 
 export type MenuUpdatePayload = MenuCreatePayload & {
   id: MenuId;
@@ -358,4 +354,32 @@ export interface OssConfigCredentialPayload {
 export interface OssConfigStatusPayload {
   id: string;
   status: 0 | 1;
+}
+
+export type OssFileId = string;
+
+export type OssFileStatus = 0 | 1 | 2;
+
+export interface OssFilePageQuery {
+  current?: number;
+  size?: number;
+  scene?: string;
+  status?: OssFileStatus;
+  creator?: string;
+  objectKey?: string;
+  createTimeBegin?: string;
+  createTimeEnd?: string;
+}
+
+export interface OssFilePageItem {
+  id: OssFileId;
+  configKey?: string;
+  scene?: string;
+  objectKey?: string;
+  mediaType?: string;
+  extension?: string;
+  size?: number;
+  status: OssFileStatus;
+  creatorName?: string;
+  createTime?: string;
 }
