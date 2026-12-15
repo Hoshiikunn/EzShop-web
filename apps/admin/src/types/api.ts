@@ -360,7 +360,7 @@ export interface OssConfigStatusPayload {
 
 export type OssFileId = string;
 
-export type OssFileStatus = 0 | 1 | 2;
+export type OssFileStatus = 1 | 2;
 
 export interface OssFilePageQuery {
   current?: number;
