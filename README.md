@@ -8,9 +8,22 @@ EzShop [https://github.com/Hoshiikunn/EzShop](https://github.com/Hoshiikunn/EzSh
 
 - 前端版本跟随后端 `EzShop` 版本更新，当前为 `v0.0.7`。
 - 新功能计划跟随后端计划展开，先以后端接口和模块规划为基准，避免前端提前锁定未确定的契约。
-- 后端 `v0.0.8` 正在开发云 OSS 能力：OSS 配置管理已前后端闭环（增删改查、启用/禁用、凭证更换与掩码展示、SecretKey 落库加密），剩余计划为云 OSS 文件上传。
-- 后台管理系统 `apps/admin` 已完成登录、用户、角色与菜单管理，以及个人中心、动态菜单、页面权限控制、登录/操作日志管理和 OSS 配置管理。
+- 后端 `v0.0.8` 云 OSS 能力已前后端落地：OSS 配置管理（增删改查、启用/禁用、凭证更换与掩码展示、连通性测试、SecretKey 落库加密）、员工头像上传（含裁剪编辑器）与 OSS 文件记录分页查询。
 - 前台微信小程序 `apps/weapp` 为预留目录，等待前台后端接口确定后初始化。
+
+## 功能特性（apps/admin）
+
+- 登录认证：账号密码登录，JWT 会话，登录失效提示后自动跳回登录页。
+- 仪表盘：登录状态、令牌剩余时间、用户规模与接口接入状态概览。
+- 动态菜单与权限：登录后按导航树动态生成侧边栏与路由，页面操作按钮按权限标识控制显隐。
+- 用户管理：分页与多条件查询、添加、编辑（含分配角色）、启用/禁用、单个/批量删除、管理员重置密码。
+- 角色管理：增删改查、启用/禁用、菜单权限树分配；角色仍绑定用户时确认后强制删除。
+- 菜单管理：树形列表，目录/菜单/权限点三类节点维护，lucide 图标选择器。
+- 个人中心：资料与已绑定角色展示，修改密码、用户名，头像上传与裁剪。
+- 日志管理：登录日志与操作日志分页查询、详情抽屉、批量删除。
+- OSS 配置管理：列表、详情（凭证掩码展示）、添加、修改、删除（输入配置键确认）、启用/禁用、更换凭证、连通性测试。
+- OSS 文件记录：分页与多条件查询。
+- 浅色/深色外观：默认跟随系统，支持手动切换并记忆选择。
 
 ## 模块结构
 
@@ -21,13 +34,17 @@ EzShop [https://github.com/Hoshiikunn/EzShop](https://github.com/Hoshiikunn/EzSh
 
 ## 技术栈
 
-- Vue 3 + TypeScript + Vite
-- Pinia + Vue Router
-- Element Plus
-- Axios
-- Vitest
+- 核心：Vue 3 + TypeScript + Vite
+- 状态与路由：Pinia + Vue Router
+- UI：Element Plus + lucide-vue-next 图标
+- 请求：Axios + json-bigint（雪花 ID 大整数安全解析）
+- 图片裁剪：cropperjs
+- 测试：Vitest + Vue Test Utils
+- 规范：ESLint + Prettier
 
 ## 快速开始
+
+环境要求：Node.js 20 或更新版本，包管理器使用 npm。
 
 ```bash
 cp apps/admin/.env.example apps/admin/.env
@@ -41,8 +58,14 @@ npm run dev:admin
 
 ```bash
 npm run dev:admin     # 启动后台
-npm run build:admin   # 构建后台
+npm run build:admin   # 构建后台（含 vue-tsc 类型检查）
 npm run test          # 运行测试
 npm run lint          # 静态检查
 npm run format        # 格式化代码
 ```
+
+## 开发约定
+
+- 提交消息：`type(admin): 中文描述 (#issue号)`，正文末尾附 `Co-Authored-By` 署名。
+- 分支命名：`<type>/<issue号>-<英文摘要>`；一个 issue 一个分支，PR 以 merge commit 合入 main。
+- 每次 commit 前 `npm run test` 必须通过；CI 会运行测试与构建。
