@@ -28,7 +28,6 @@ const filters = reactive({
 });
 
 const statusOptions = [
-  { value: 0, label: '待确认', tag: 'warning' },
   { value: 1, label: '已使用', tag: 'success' },
   { value: 2, label: '待清理', tag: 'danger' },
 ] as const;
@@ -37,12 +36,12 @@ function statusLabel(status?: OssFileStatus | null): string {
   return statusOptions.find((option) => option.value === status)?.label ?? '未知';
 }
 
-function statusTagType(status?: OssFileStatus | null): 'warning' | 'success' | 'danger' | 'info' {
+function statusTagType(status?: OssFileStatus | null): 'success' | 'danger' | 'info' {
   return statusOptions.find((option) => option.value === status)?.tag ?? 'info';
 }
 
 function normalizeOptionalStatus(value: OssFileStatus | undefined): OssFileStatus | undefined {
-  return value === 0 || value === 1 || value === 2 ? value : undefined;
+  return value === 1 || value === 2 ? value : undefined;
 }
 
 function normalizeDateRange(value: [string, string] | null): [string, string] | undefined {
