@@ -66,6 +66,6 @@ npm run format        # 格式化代码
 
 ## 开发约定
 
-- 提交消息：`type(admin): 中文描述 (#issue号)`，正文末尾附 `Co-Authored-By` 署名。
+- 提交消息：`type(admin): 中文描述 (#issue号)`。
 - 分支命名：`<type>/<issue号>-<英文摘要>`；一个 issue 一个分支，PR 以 merge commit 合入 main。
 - 每次 commit 前 `npm run test` 必须通过；CI 会运行测试与构建。
