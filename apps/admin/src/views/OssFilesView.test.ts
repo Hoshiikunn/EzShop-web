@@ -1,14 +1,21 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { flushPromises, mount } from '@vue/test-utils';
 import { createPinia, setActivePinia } from 'pinia';
-import ElementPlus, { ElMessage, ElOption, ElSelect, ElTable } from 'element-plus';
+import ElementPlus, {
+  ElDrawer,
+  ElMessage,
+  ElOption,
+  ElSelect,
+  ElTable,
+} from 'element-plus';
 import { usePermissionStore } from '@/stores/permissions';
 import type { OssFilePageItem, OssFileStatus } from '@/types/api';
 
-const { pageMock, batchDeleteMock, cleanMock, confirmMock } = vi.hoisted(() => ({
+const { pageMock, batchDeleteMock, cleanMock, previewUrlMock, confirmMock } = vi.hoisted(() => ({
   pageMock: vi.fn(),
   batchDeleteMock: vi.fn(),
   cleanMock: vi.fn(),
+  previewUrlMock: vi.fn(),
   confirmMock: vi.fn(),
 }));
 
@@ -17,6 +24,7 @@ vi.mock('@/api/sys-oss-file', () => ({
     page: pageMock,
     batchDelete: batchDeleteMock,
     clean: cleanMock,
+    previewUrl: previewUrlMock,
   },
 }));
 
@@ -40,7 +48,7 @@ const fileRecords: OssFilePageItem[] = [
     configKey: 'aliyun-main',
     scene: 'AVATAR',
     objectKey: 'avatar/9001.png',
-    mediaType: 'image/png',
+    mediaType: 'IMAGE',
     extension: 'png',
     size: 2048,
     status: 1,
@@ -52,7 +60,7 @@ const fileRecords: OssFilePageItem[] = [
     configKey: 'aliyun-main',
     scene: 'AVATAR',
     objectKey: 'avatar/9002-old.png',
-    mediaType: 'image/png',
+    mediaType: 'IMAGE',
     extension: 'png',
     size: 1024,
     status: 2,
@@ -96,6 +104,10 @@ function cleanButtonOf(wrapper: Awaited<ReturnType<typeof mountView>>) {
   return wrapper.findAll('button').find((button) => button.text().includes('手动清理'));
 }
 
+function previewButtonsOf(wrapper: Awaited<ReturnType<typeof mountView>>) {
+  return wrapper.findAll('button').filter((button) => button.text().includes('预览'));
+}
+
 beforeEach(() => {
   vi.clearAllMocks();
   document.body.innerHTML = '';
@@ -105,10 +117,12 @@ beforeEach(() => {
     'sys:oss:file:page',
     'sys:oss:file:delete',
     'sys:oss:file:clean',
+    'sys:oss:file:preview',
   ]);
   confirmMock.mockResolvedValue(undefined);
   batchDeleteMock.mockResolvedValue(null);
   cleanMock.mockResolvedValue({ cleanedCount: 2, failedCount: 0 });
+  previewUrlMock.mockResolvedValue('https://oss.example.com/signed.png');
   pageMock.mockResolvedValue({
     records: fileRecords,
     total: fileRecords.length,
@@ -366,6 +380,129 @@ describe('OSS 文件记录页面', () => {
       await flushPromises();
 
       expect(vi.mocked(ElMessage.error)).toHaveBeenCalledWith('清理失败，请稍后重试');
+    });
+  });
+
+  describe('文件预览', () => {
+    // Given 缺少 sys:oss:file:preview 权限
+    // When 进入页面
+    // Then 不渲染预览操作列
+    it('无预览权限时隐藏操作列', async () => {
+      usePermissionStore().permissions = new Set([
+        'sys:oss:file:page',
+        'sys:oss:file:delete',
+        'sys:oss:file:clean',
+      ]);
+      const wrapper = await mountView();
+      await flushPromises();
+
+      expect(previewButtonsOf(wrapper)).toHaveLength(0);
+    });
+
+    // Given 文件为图片介质（mediaType 为后端枚举名 IMAGE）
+    // When 点击预览
+    // Then 右侧抽屉展示图片与文件元信息
+    it('图片文件预览在抽屉展示', async () => {
+      const wrapper = await mountView();
+      await flushPromises();
+
+      await previewButtonsOf(wrapper)[0]?.trigger('click');
+      await flushPromises();
+
+      expect(previewUrlMock).toHaveBeenCalledWith('9001');
+      expect(wrapper.findComponent(ElDrawer).exists()).toBe(true);
+      expect(wrapper.find('.preview-image').attributes('src')).toBe(
+        'https://oss.example.com/signed.png',
+      );
+      expect(wrapper.text()).toContain('9001.png');
+      expect(wrapper.text()).toContain('2 KB');
+      expect(wrapper.text()).toContain('图片（png）');
+    });
+
+    // Given 文件为视频介质
+    // When 点击预览
+    // Then 右侧抽屉内联播放视频
+    it('视频文件预览在抽屉播放', async () => {
+      pageMock.mockResolvedValue({
+        records: [
+          { ...fileRecords[0], id: '9003', mediaType: 'VIDEO', objectKey: 'video/9003.mp4' },
+        ],
+        total: 1,
+        size: 10,
+        current: 1,
+        pages: 1,
+      });
+      const wrapper = await mountView();
+      await flushPromises();
+
+      await previewButtonsOf(wrapper)[0]?.trigger('click');
+      await flushPromises();
+
+      expect(previewUrlMock).toHaveBeenCalledWith('9003');
+      expect(wrapper.findComponent(ElDrawer).exists()).toBe(true);
+      expect(wrapper.find('.preview-video').attributes('src')).toBe(
+        'https://oss.example.com/signed.png',
+      );
+    });
+
+    // Given 文件为音频介质
+    // When 点击预览
+    // Then 右侧抽屉内联播放音频
+    it('音频文件预览在抽屉播放', async () => {
+      pageMock.mockResolvedValue({
+        records: [
+          { ...fileRecords[0], id: '9004', mediaType: 'AUDIO', objectKey: 'audio/9004.mp3' },
+        ],
+        total: 1,
+        size: 10,
+        current: 1,
+        pages: 1,
+      });
+      const wrapper = await mountView();
+      await flushPromises();
+
+      await previewButtonsOf(wrapper)[0]?.trigger('click');
+      await flushPromises();
+
+      expect(wrapper.findComponent(ElDrawer).exists()).toBe(true);
+      expect(wrapper.find('.preview-audio').attributes('src')).toBe(
+        'https://oss.example.com/signed.png',
+      );
+    });
+
+    // Given 文件介质类型未知
+    // When 点击预览
+    // Then 抽屉内提示暂不支持预览
+    it('未知介质提示暂不支持', async () => {
+      pageMock.mockResolvedValue({
+        records: [{ ...fileRecords[0], id: '9005', mediaType: 'OTHER' }],
+        total: 1,
+        size: 10,
+        current: 1,
+        pages: 1,
+      });
+      const wrapper = await mountView();
+      await flushPromises();
+
+      await previewButtonsOf(wrapper)[0]?.trigger('click');
+      await flushPromises();
+
+      expect(wrapper.findComponent(ElDrawer).exists()).toBe(true);
+      expect(wrapper.text()).toContain('该介质类型暂不支持预览');
+    });
+
+    // Given 预览签名接口返回失败
+    // When 点击预览
+    // Then 展示后端错误信息
+    it('预览失败展示后端错误信息', async () => {
+      previewUrlMock.mockRejectedValue(new Error('文件记录不存在'));
+      const wrapper = await mountView();
+      await flushPromises();
+
+      await previewButtonsOf(wrapper)[0]?.trigger('click');
+      await flushPromises();
+
+      expect(vi.mocked(ElMessage.error)).toHaveBeenCalledWith('文件记录不存在');
     });
   });
 });
