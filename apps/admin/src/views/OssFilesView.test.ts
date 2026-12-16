@@ -5,9 +5,10 @@ import ElementPlus, { ElMessage, ElOption, ElSelect, ElTable } from 'element-plu
 import { usePermissionStore } from '@/stores/permissions';
 import type { OssFilePageItem, OssFileStatus } from '@/types/api';
 
-const { pageMock, batchDeleteMock, confirmMock } = vi.hoisted(() => ({
+const { pageMock, batchDeleteMock, cleanMock, confirmMock } = vi.hoisted(() => ({
   pageMock: vi.fn(),
   batchDeleteMock: vi.fn(),
+  cleanMock: vi.fn(),
   confirmMock: vi.fn(),
 }));
 
@@ -15,6 +16,7 @@ vi.mock('@/api/sys-oss-file', () => ({
   sysOssFileApi: {
     page: pageMock,
     batchDelete: batchDeleteMock,
+    clean: cleanMock,
   },
 }));
 
@@ -25,6 +27,7 @@ vi.mock('element-plus', async (importOriginal) => ({
     error: vi.fn(),
     info: vi.fn(),
     success: vi.fn(),
+    warning: vi.fn(),
   },
   ElMessageBox: {
     confirm: confirmMock,
@@ -89,14 +92,23 @@ function selectFileRow(wrapper: Awaited<ReturnType<typeof mountView>>, row: OssF
   ).toggleRowSelection(row, true);
 }
 
+function cleanButtonOf(wrapper: Awaited<ReturnType<typeof mountView>>) {
+  return wrapper.findAll('button').find((button) => button.text().includes('手动清理'));
+}
+
 beforeEach(() => {
   vi.clearAllMocks();
   document.body.innerHTML = '';
   pinia = createPinia();
   setActivePinia(pinia);
-  usePermissionStore().permissions = new Set(['sys:oss:file:page', 'sys:oss:file:delete']);
+  usePermissionStore().permissions = new Set([
+    'sys:oss:file:page',
+    'sys:oss:file:delete',
+    'sys:oss:file:clean',
+  ]);
   confirmMock.mockResolvedValue(undefined);
   batchDeleteMock.mockResolvedValue(null);
+  cleanMock.mockResolvedValue({ cleanedCount: 2, failedCount: 0 });
   pageMock.mockResolvedValue({
     records: fileRecords,
     total: fileRecords.length,
@@ -280,6 +292,80 @@ describe('OSS 文件记录页面', () => {
       expect(vi.mocked(ElMessage.error)).toHaveBeenCalledWith(
         '部分文件不存在或已被清理，请刷新后重试',
       );
+    });
+  });
+
+  describe('手动对账清理', () => {
+    // Given 缺少 sys:oss:file:clean 权限
+    // When 进入页面
+    // Then 不渲染手动清理入口
+    it('无清理权限时隐藏手动清理入口', async () => {
+      usePermissionStore().permissions = new Set(['sys:oss:file:page', 'sys:oss:file:delete']);
+      const wrapper = await mountView();
+      await flushPromises();
+
+      expect(cleanButtonOf(wrapper)).toBeUndefined();
+    });
+
+    // Given 清理全部成功
+    // When 点击手动清理并确认
+    // Then 调用清理接口、提示成功并刷新列表
+    it('手动清理提交请求并展示成功结果', async () => {
+      cleanMock.mockResolvedValue({ cleanedCount: 3, failedCount: 0 });
+      const wrapper = await mountView();
+      await flushPromises();
+
+      await cleanButtonOf(wrapper)?.trigger('click');
+      await flushPromises();
+
+      expect(cleanMock).toHaveBeenCalledTimes(1);
+      expect(cleanMock).toHaveBeenCalledWith();
+      expect(vi.mocked(ElMessage.success)).toHaveBeenCalledWith('清理完成，共清理 3 个文件');
+      expect(pageMock).toHaveBeenCalledTimes(2);
+    });
+
+    // Given 部分文件清理失败
+    // When 确认清理
+    // Then 以警告提示成功数与失败待重试数
+    it('部分失败展示警告与待重试数', async () => {
+      cleanMock.mockResolvedValue({ cleanedCount: 1, failedCount: 2 });
+      const wrapper = await mountView();
+      await flushPromises();
+
+      await cleanButtonOf(wrapper)?.trigger('click');
+      await flushPromises();
+
+      expect(vi.mocked(ElMessage.warning)).toHaveBeenCalledWith(
+        '清理完成：成功 1 个，2 个失败待重试',
+      );
+    });
+
+    // Given 在确认框取消
+    // When 点击手动清理
+    // Then 不发起清理请求
+    it('取消确认不发起清理', async () => {
+      confirmMock.mockRejectedValue(new Error('cancel'));
+      const wrapper = await mountView();
+      await flushPromises();
+
+      await cleanButtonOf(wrapper)?.trigger('click');
+      await flushPromises();
+
+      expect(cleanMock).not.toHaveBeenCalled();
+    });
+
+    // Given 清理接口返回失败
+    // When 确认清理
+    // Then 展示后端错误信息
+    it('清理失败展示后端错误信息', async () => {
+      cleanMock.mockRejectedValue(new Error('清理失败，请稍后重试'));
+      const wrapper = await mountView();
+      await flushPromises();
+
+      await cleanButtonOf(wrapper)?.trigger('click');
+      await flushPromises();
+
+      expect(vi.mocked(ElMessage.error)).toHaveBeenCalledWith('清理失败，请稍后重试');
     });
   });
 });

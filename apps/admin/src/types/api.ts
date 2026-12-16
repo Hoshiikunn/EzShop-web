@@ -385,3 +385,8 @@ export interface OssFilePageItem {
   creatorName?: string;
   createTime?: string;
 }
+
+export interface OssFileCleanInfo {
+  cleanedCount: number;
+  failedCount: number;
+}
