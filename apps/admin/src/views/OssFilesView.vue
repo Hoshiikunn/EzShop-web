@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue';
 import { ElMessage, ElMessageBox } from 'element-plus';
-import { RefreshCw, Search, Trash2 } from 'lucide-vue-next';
+import { BrushCleaning, RefreshCw, Search, Trash2 } from 'lucide-vue-next';
 import { sysOssFileApi } from '@/api/sys-oss-file';
 import type { OssFilePageItem, OssFilePageQuery, OssFileStatus } from '@/types/api';
 import { formatDateTime, formatFileSize } from '@/utils/format';
@@ -14,9 +14,11 @@ const permissionStore = usePermissionStore();
 
 const canQueryOssFiles = computed(() => permissionStore.hasPermission('sys:oss:file:page'));
 const canDeleteOssFiles = computed(() => permissionStore.hasPermission('sys:oss:file:delete'));
+const canCleanOssFiles = computed(() => permissionStore.hasPermission('sys:oss:file:clean'));
 
 const selectedFiles = ref<OssFilePageItem[]>([]);
 const deleting = ref(false);
+const cleaning = ref(false);
 const selectedCount = computed(() => selectedFiles.value.length);
 const batchDeleteDisabled = computed(() => deleting.value || selectedCount.value === 0);
 
@@ -180,6 +182,42 @@ async function confirmDeleteSelectedFiles() {
   }
 }
 
+async function confirmManualClean() {
+  if (!canCleanOssFiles.value || cleaning.value) {
+    return;
+  }
+
+  try {
+    await ElMessageBox.confirm(
+      '确定要立即清理所有「待清理」文件吗？清理后文件将被永久删除。',
+      '手动清理',
+      {
+        confirmButtonText: '清理',
+        cancelButtonText: '取消',
+        type: 'warning',
+      },
+    );
+  } catch {
+    return;
+  }
+
+  cleaning.value = true;
+
+  try {
+    const result = await sysOssFileApi.clean();
+    if (result.failedCount > 0) {
+      ElMessage.warning(`清理完成：成功 ${result.cleanedCount} 个，${result.failedCount} 个失败待重试`);
+    } else {
+      ElMessage.success(`清理完成，共清理 ${result.cleanedCount} 个文件`);
+    }
+    await loadFiles();
+  } catch (error) {
+    ElMessage.error(error instanceof Error ? error.message : '文件清理失败');
+  } finally {
+    cleaning.value = false;
+  }
+}
+
 onMounted(() => {
   void loadFiles();
 });
@@ -257,8 +295,19 @@ onMounted(() => {
     <div class="panel table-panel">
       <div class="table-header">
         <h2>文件记录列表</h2>
-        <div v-if="canDeleteOssFiles" class="header-actions">
+        <div v-if="canDeleteOssFiles || canCleanOssFiles" class="header-actions">
           <button
+            v-if="canCleanOssFiles"
+            class="action-button"
+            type="button"
+            :disabled="cleaning"
+            @click="confirmManualClean"
+          >
+            <BrushCleaning :size="16" />
+            手动清理
+          </button>
+          <button
+            v-if="canDeleteOssFiles"
             class="danger-button"
             type="button"
             :disabled="batchDeleteDisabled"
@@ -370,9 +419,14 @@ onMounted(() => {
   background: var(--ez-primary);
 }
 
-.action-button:hover {
+.action-button:hover:not(:disabled) {
   color: var(--ez-accent);
   border-color: var(--ez-accent-line);
+}
+
+.action-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 .action-button.primary:hover {
