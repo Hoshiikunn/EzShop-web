@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue';
-import { ElMessage } from 'element-plus';
-import { RefreshCw, Search } from 'lucide-vue-next';
+import { ElMessage, ElMessageBox } from 'element-plus';
+import { RefreshCw, Search, Trash2 } from 'lucide-vue-next';
 import { sysOssFileApi } from '@/api/sys-oss-file';
 import type { OssFilePageItem, OssFilePageQuery, OssFileStatus } from '@/types/api';
 import { formatDateTime, formatFileSize } from '@/utils/format';
@@ -13,6 +13,12 @@ const tableLoading = ref(false);
 const permissionStore = usePermissionStore();
 
 const canQueryOssFiles = computed(() => permissionStore.hasPermission('sys:oss:file:page'));
+const canDeleteOssFiles = computed(() => permissionStore.hasPermission('sys:oss:file:delete'));
+
+const selectedFiles = ref<OssFilePageItem[]>([]);
+const deleting = ref(false);
+const selectedCount = computed(() => selectedFiles.value.length);
+const batchDeleteDisabled = computed(() => deleting.value || selectedCount.value === 0);
 
 const pagination = reactive({
   current: 1,
@@ -131,6 +137,49 @@ function handleCurrentChange(current: number) {
   void loadFiles();
 }
 
+function handleSelectionChange(rows: OssFilePageItem[]) {
+  selectedFiles.value = rows;
+}
+
+function buildDeleteConfirmMessage(): string {
+  const count = selectedCount.value;
+
+  return count === 1
+    ? '确定要删除选中的 1 条文件记录吗？文件将标记为待清理，由系统定时清理。'
+    : `确定要删除选中的 ${count} 条文件记录吗？文件将标记为待清理，由系统定时清理。`;
+}
+
+async function confirmDeleteSelectedFiles() {
+  if (!canDeleteOssFiles.value || selectedCount.value === 0) {
+    return;
+  }
+
+  try {
+    await ElMessageBox.confirm(buildDeleteConfirmMessage(), '删除文件记录', {
+      confirmButtonText: '删除',
+      cancelButtonText: '取消',
+      type: 'warning',
+    });
+  } catch {
+    return;
+  }
+
+  deleting.value = true;
+
+  try {
+    await sysOssFileApi.batchDelete(selectedFiles.value.map((file) => file.id));
+    ElMessage.success(
+      selectedCount.value === 1 ? '文件记录已删除' : `已删除 ${selectedCount.value} 条文件记录`,
+    );
+    selectedFiles.value = [];
+    await loadFiles();
+  } catch (error) {
+    ElMessage.error(error instanceof Error ? error.message : '文件记录删除失败');
+  } finally {
+    deleting.value = false;
+  }
+}
+
 onMounted(() => {
   void loadFiles();
 });
@@ -208,9 +257,27 @@ onMounted(() => {
     <div class="panel table-panel">
       <div class="table-header">
         <h2>文件记录列表</h2>
+        <div v-if="canDeleteOssFiles" class="header-actions">
+          <button
+            class="danger-button"
+            type="button"
+            :disabled="batchDeleteDisabled"
+            @click="confirmDeleteSelectedFiles"
+          >
+            <Trash2 :size="16" />
+            删除所选{{ selectedCount ? `（${selectedCount}）` : '' }}
+          </button>
+        </div>
       </div>
 
-      <el-table v-loading="tableLoading" :data="files" row-key="id" class="oss-file-table">
+      <el-table
+        v-loading="tableLoading"
+        :data="files"
+        row-key="id"
+        class="oss-file-table"
+        @selection-change="handleSelectionChange"
+      >
+        <el-table-column v-if="canDeleteOssFiles" type="selection" width="44" />
         <el-table-column prop="id" label="文件 ID" min-width="190" show-overflow-tooltip />
         <el-table-column prop="configKey" label="配置键" min-width="110" show-overflow-tooltip />
         <el-table-column prop="scene" label="上传场景" min-width="100" show-overflow-tooltip />
@@ -328,6 +395,40 @@ onMounted(() => {
 .table-header h2 {
   margin: 0;
   font-size: 18px;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.danger-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 32px;
+  padding: 0 13px;
+  border: 1px solid var(--ez-danger-line);
+  border-radius: 7px;
+  color: var(--ez-danger);
+  background: var(--ez-surface);
+  cursor: pointer;
+  transition:
+    color 0.2s ease,
+    border-color 0.2s ease,
+    background 0.2s ease;
+}
+
+.danger-button:hover:not(:disabled) {
+  color: #fff;
+  border-color: var(--ez-danger-fill);
+  background: var(--ez-danger-fill);
+}
+
+.danger-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 .pagination-row {

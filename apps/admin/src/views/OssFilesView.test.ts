@@ -1,27 +1,33 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { flushPromises, mount } from '@vue/test-utils';
 import { createPinia, setActivePinia } from 'pinia';
-import ElementPlus, { ElMessage, ElOption, ElSelect } from 'element-plus';
+import ElementPlus, { ElMessage, ElOption, ElSelect, ElTable } from 'element-plus';
 import { usePermissionStore } from '@/stores/permissions';
 import type { OssFilePageItem, OssFileStatus } from '@/types/api';
 
-const { pageMock } = vi.hoisted(() => ({
+const { pageMock, batchDeleteMock, confirmMock } = vi.hoisted(() => ({
   pageMock: vi.fn(),
+  batchDeleteMock: vi.fn(),
+  confirmMock: vi.fn(),
 }));
 
 vi.mock('@/api/sys-oss-file', () => ({
   sysOssFileApi: {
     page: pageMock,
+    batchDelete: batchDeleteMock,
   },
 }));
 
-// 仅拦截 ElMessage 用于断言，组件保持真实实现
+// 仅拦截 ElMessage / ElMessageBox 用于断言，组件保持真实实现
 vi.mock('element-plus', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   ElMessage: {
     error: vi.fn(),
     info: vi.fn(),
     success: vi.fn(),
+  },
+  ElMessageBox: {
+    confirm: confirmMock,
   },
 }));
 
@@ -74,12 +80,23 @@ function statusOptionsOf(wrapper: Awaited<ReturnType<typeof mountView>>) {
   return wrapper.findComponent(ElSelect).findAllComponents(ElOption);
 }
 
+function selectFileRow(wrapper: Awaited<ReturnType<typeof mountView>>, row: OssFilePageItem) {
+  const table = wrapper.findComponent(ElTable);
+  (
+    table.vm as unknown as {
+      toggleRowSelection: (row: OssFilePageItem, selected: boolean) => void;
+    }
+  ).toggleRowSelection(row, true);
+}
+
 beforeEach(() => {
   vi.clearAllMocks();
   document.body.innerHTML = '';
   pinia = createPinia();
   setActivePinia(pinia);
-  usePermissionStore().permissions = new Set(['sys:oss:file:page']);
+  usePermissionStore().permissions = new Set(['sys:oss:file:page', 'sys:oss:file:delete']);
+  confirmMock.mockResolvedValue(undefined);
+  batchDeleteMock.mockResolvedValue(null);
   pageMock.mockResolvedValue({
     records: fileRecords,
     total: fileRecords.length,
@@ -91,6 +108,7 @@ beforeEach(() => {
 
 // OSS 文件记录页面行为定义
 // 后端契约：GET /admin/sys/oss/file/page（状态仅 1 已使用 / 2 待清理，Hoshiikunn/EzShop#179）
+// · POST /admin/sys/oss/file/batch/delete（标记待清理，Hoshiikunn/EzShop#180）
 describe('OSS 文件记录页面', () => {
   describe('文件列表', () => {
     // Given 已具备 sys:oss:file:page 权限
@@ -181,6 +199,86 @@ describe('OSS 文件记录页面', () => {
 
       expect(pageMock).toHaveBeenLastCalledWith(
         expect.objectContaining({ status: 1, current: 1 }),
+      );
+    });
+  });
+
+  describe('批量删除', () => {
+    // Given 缺少 sys:oss:file:delete 权限
+    // When 进入页面
+    // Then 不渲染批删入口与勾选列
+    it('无删除权限时隐藏批删入口', async () => {
+      usePermissionStore().permissions = new Set(['sys:oss:file:page']);
+      const wrapper = await mountView();
+      await flushPromises();
+
+      expect(wrapper.find('.header-actions').exists()).toBe(false);
+      expect(wrapper.find('.danger-button').exists()).toBe(false);
+    });
+
+    // Given 已具备删除权限但未勾选任何文件
+    // When 进入页面
+    // Then 删除按钮禁用
+    it('未勾选时删除按钮禁用', async () => {
+      const wrapper = await mountView();
+      await flushPromises();
+
+      const button = wrapper.find('.danger-button');
+      expect(button.exists()).toBe(true);
+      expect(button.attributes('disabled')).toBeDefined();
+    });
+
+    // Given 已勾选一条文件记录
+    // When 点击删除并确认
+    // Then 提交所选 ID、提示成功并刷新列表
+    it('勾选后批量删除提交所选 ID', async () => {
+      const wrapper = await mountView();
+      await flushPromises();
+
+      selectFileRow(wrapper, fileRecords[0]);
+      await flushPromises();
+
+      const button = wrapper.find('.danger-button');
+      expect(button.text()).toContain('（1）');
+      await button.trigger('click');
+      await flushPromises();
+
+      expect(batchDeleteMock).toHaveBeenCalledWith(['9001']);
+      expect(vi.mocked(ElMessage.success)).toHaveBeenCalled();
+      expect(pageMock).toHaveBeenCalledTimes(2);
+    });
+
+    // Given 已勾选文件但在确认框取消
+    // When 点击删除
+    // Then 不发起删除请求
+    it('取消确认不发起删除', async () => {
+      confirmMock.mockRejectedValue(new Error('cancel'));
+      const wrapper = await mountView();
+      await flushPromises();
+
+      selectFileRow(wrapper, fileRecords[0]);
+      await flushPromises();
+      await wrapper.find('.danger-button').trigger('click');
+      await flushPromises();
+
+      expect(batchDeleteMock).not.toHaveBeenCalled();
+    });
+
+    // Given 后端返回部分文件不存在（105009）
+    // When 确认删除
+    // Then 展示后端错误信息
+    it('删除失败展示后端错误信息', async () => {
+      batchDeleteMock.mockRejectedValue(new Error('部分文件不存在或已被清理，请刷新后重试'));
+      const wrapper = await mountView();
+      await flushPromises();
+
+      selectFileRow(wrapper, fileRecords[0]);
+      await flushPromises();
+      await wrapper.find('.danger-button').trigger('click');
+      await flushPromises();
+
+      expect(vi.mocked(ElMessage.error)).toHaveBeenCalledWith(
+        '部分文件不存在或已被清理，请刷新后重试',
       );
     });
   });

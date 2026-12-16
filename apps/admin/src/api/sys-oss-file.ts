@@ -1,9 +1,9 @@
 import { requestJson } from '@/api/client';
-import type { OssFilePageItem, OssFilePageQuery, Page } from '@/types/api';
+import type { OssFileId, OssFilePageItem, OssFilePageQuery, Page } from '@/types/api';
 
 /**
  * OSS 文件记录接口。
- * 后端契约：GET /admin/sys/oss/file/page
+ * 后端契约：GET /admin/sys/oss/file/page · POST /admin/sys/oss/file/batch/delete
  */
 export const sysOssFileApi = {
   page(params: OssFilePageQuery) {
@@ -11,6 +11,13 @@ export const sysOssFileApi = {
       url: '/admin/sys/oss/file/page',
       method: 'get',
       params,
+    });
+  },
+  batchDelete(fileIds: OssFileId[]) {
+    return requestJson<null>({
+      url: '/admin/sys/oss/file/batch/delete',
+      method: 'post',
+      data: fileIds,
     });
   },
 };
