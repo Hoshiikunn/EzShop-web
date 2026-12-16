@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue';
 import { ElMessage, ElMessageBox } from 'element-plus';
-import { BrushCleaning, RefreshCw, Search, Trash2 } from 'lucide-vue-next';
+import { BrushCleaning, Eye, RefreshCw, Search, Trash2 } from 'lucide-vue-next';
 import { sysOssFileApi } from '@/api/sys-oss-file';
 import type { OssFilePageItem, OssFilePageQuery, OssFileStatus } from '@/types/api';
 import { formatDateTime, formatFileSize } from '@/utils/format';
@@ -15,10 +15,44 @@ const permissionStore = usePermissionStore();
 const canQueryOssFiles = computed(() => permissionStore.hasPermission('sys:oss:file:page'));
 const canDeleteOssFiles = computed(() => permissionStore.hasPermission('sys:oss:file:delete'));
 const canCleanOssFiles = computed(() => permissionStore.hasPermission('sys:oss:file:clean'));
+const canPreviewOssFiles = computed(() => permissionStore.hasPermission('sys:oss:file:preview'));
 
 const selectedFiles = ref<OssFilePageItem[]>([]);
 const deleting = ref(false);
 const cleaning = ref(false);
+const previewVisible = ref(false);
+const previewFile = ref<OssFilePageItem | null>(null);
+const previewUrl = ref('');
+const previewLoading = ref(false);
+const previewError = ref('');
+let previewRequestId = 0;
+
+const mediaTypeLabels: Record<string, string> = {
+  IMAGE: '图片',
+  AUDIO: '音频',
+  VIDEO: '视频',
+};
+
+const previewFileName = computed(() => {
+  const objectKey = previewFile.value?.objectKey ?? '';
+  return objectKey ? objectKey.substring(objectKey.lastIndexOf('/') + 1) : '-';
+});
+
+const previewFileType = computed(() => {
+  const file = previewFile.value;
+  if (!file) {
+    return '-';
+  }
+  const label = mediaTypeLabels[file.mediaType ?? ''] ?? file.mediaType ?? '未知';
+  return file.extension ? `${label}（${file.extension}）` : label;
+});
+
+const previewMediaKind = computed(() => {
+  const mediaType = previewFile.value?.mediaType;
+  return mediaType === 'IMAGE' || mediaType === 'VIDEO' || mediaType === 'AUDIO'
+    ? mediaType
+    : 'OTHER';
+});
 const selectedCount = computed(() => selectedFiles.value.length);
 const batchDeleteDisabled = computed(() => deleting.value || selectedCount.value === 0);
 
@@ -218,6 +252,36 @@ async function confirmManualClean() {
   }
 }
 
+async function openPreview(row: OssFilePageItem) {
+  if (!canPreviewOssFiles.value) {
+    return;
+  }
+
+  const requestId = ++previewRequestId;
+  previewFile.value = row;
+  previewUrl.value = '';
+  previewError.value = '';
+  previewVisible.value = true;
+  previewLoading.value = true;
+
+  try {
+    const url = await sysOssFileApi.previewUrl(row.id);
+    if (requestId === previewRequestId) {
+      previewUrl.value = url;
+    }
+  } catch (error) {
+    if (requestId === previewRequestId) {
+      const message = error instanceof Error ? error.message : '文件预览失败';
+      previewError.value = message;
+      ElMessage.error(message);
+    }
+  } finally {
+    if (requestId === previewRequestId) {
+      previewLoading.value = false;
+    }
+  }
+}
+
 onMounted(() => {
   void loadFiles();
 });
@@ -351,6 +415,18 @@ onMounted(() => {
             {{ formatDateTime(row.createTime) }}
           </template>
         </el-table-column>
+        <el-table-column v-if="canPreviewOssFiles" label="操作" min-width="90">
+          <template #default="{ row }">
+            <button
+              class="table-action"
+              type="button"
+              @click="openPreview(row)"
+            >
+              <Eye :size="14" />
+              预览
+            </button>
+          </template>
+        </el-table-column>
       </el-table>
 
       <div class="pagination-row">
@@ -365,6 +441,78 @@ onMounted(() => {
         />
       </div>
     </div>
+
+    <el-drawer v-model="previewVisible" title="文件预览" size="480px" destroy-on-close>
+      <div v-if="previewFile" class="preview-body">
+        <div v-loading="previewLoading" class="preview-media">
+          <template v-if="previewUrl && !previewLoading">
+            <img
+              v-if="previewMediaKind === 'IMAGE'"
+              :src="previewUrl"
+              class="preview-image"
+              alt="文件预览"
+            />
+            <video
+              v-else-if="previewMediaKind === 'VIDEO'"
+              :src="previewUrl"
+              controls
+              class="preview-video"
+            ></video>
+            <audio
+              v-else-if="previewMediaKind === 'AUDIO'"
+              :src="previewUrl"
+              controls
+              class="preview-audio"
+            ></audio>
+            <p v-else class="preview-state">该介质类型暂不支持预览</p>
+          </template>
+          <p v-else-if="previewError" class="preview-state">{{ previewError }}</p>
+        </div>
+
+        <dl class="detail-list">
+          <div>
+            <dt>文件名</dt>
+            <dd class="break-all">{{ previewFileName }}</dd>
+          </div>
+          <div>
+            <dt>对象键</dt>
+            <dd class="break-all">{{ previewFile.objectKey || '-' }}</dd>
+          </div>
+          <div>
+            <dt>文件类型</dt>
+            <dd>{{ previewFileType }}</dd>
+          </div>
+          <div>
+            <dt>文件大小</dt>
+            <dd>{{ formatFileSize(previewFile.size) }}</dd>
+          </div>
+          <div>
+            <dt>配置键</dt>
+            <dd>{{ previewFile.configKey || '-' }}</dd>
+          </div>
+          <div>
+            <dt>上传场景</dt>
+            <dd>{{ previewFile.scene || '-' }}</dd>
+          </div>
+          <div>
+            <dt>上传人</dt>
+            <dd>{{ previewFile.creatorName || '-' }}</dd>
+          </div>
+          <div>
+            <dt>上传时间</dt>
+            <dd>{{ formatDateTime(previewFile.createTime) }}</dd>
+          </div>
+          <div>
+            <dt>状态</dt>
+            <dd>
+              <el-tag :type="statusTagType(previewFile.status)" effect="light">
+                {{ statusLabel(previewFile.status) }}
+              </el-tag>
+            </dd>
+          </div>
+        </dl>
+      </div>
+    </el-drawer>
   </section>
 </template>
 
@@ -483,6 +631,98 @@ onMounted(() => {
 .danger-button:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+}
+
+.table-action {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+  gap: 5px;
+  height: 28px;
+  padding: 0 9px;
+  border: 1px solid var(--ez-line);
+  border-radius: 6px;
+  color: var(--ez-accent);
+  background: var(--ez-surface);
+  cursor: pointer;
+}
+
+.table-action:hover:not(:disabled) {
+  border-color: var(--ez-accent-line);
+  background: var(--ez-surface-hover);
+}
+
+.table-action:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.preview-body {
+  display: grid;
+  gap: 16px;
+}
+
+.preview-media {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 160px;
+  padding: 12px;
+  border: 1px solid var(--ez-line);
+  border-radius: 8px;
+  background: var(--ez-surface-soft);
+}
+
+.preview-image {
+  max-width: 100%;
+  max-height: 360px;
+  object-fit: contain;
+  border-radius: 6px;
+}
+
+.preview-video {
+  width: 100%;
+  max-height: 360px;
+}
+
+.preview-audio {
+  width: 100%;
+}
+
+.preview-state {
+  margin: 0;
+  color: var(--ez-muted);
+  font-size: 13px;
+}
+
+.detail-list {
+  margin: 0;
+  padding: 2px 12px;
+}
+
+.detail-list div {
+  display: grid;
+  grid-template-columns: 90px minmax(0, 1fr);
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--ez-line);
+}
+
+.detail-list div:last-child {
+  border-bottom: 0;
+}
+
+.detail-list dt {
+  color: var(--ez-muted);
+}
+
+.detail-list dd {
+  margin: 0;
+  min-width: 0;
+}
+
+.break-all {
+  overflow-wrap: anywhere;
 }
 
 .pagination-row {
