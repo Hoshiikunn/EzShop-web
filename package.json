@@ -1,7 +1,7 @@
 {
   "name": "ezshop-web",
   "private": true,
-  "version": "0.0.8",
+  "version": "0.0.9",
   "license": "MIT",
   "packageManager": "npm@11.13.0",
   "workspaces": [
