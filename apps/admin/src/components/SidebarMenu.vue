@@ -19,10 +19,7 @@ const emit = defineEmits<{
 }>();
 
 function hasActiveChild(item: SidebarMenuItem): boolean {
-  return (
-    item.path === props.activePath ||
-    item.children.some((child) => hasActiveChild(child))
-  );
+  return item.path === props.activePath || item.children.some((child) => hasActiveChild(child));
 }
 </script>
 
@@ -39,10 +36,7 @@ function hasActiveChild(item: SidebarMenuItem): boolean {
         >
           <component :is="resolveMenuIcon(item.icon)" :size="18" />
           <span>{{ item.menuName }}</span>
-          <component
-            :is="expandedIds.has(item.id) ? ChevronDown : ChevronRight"
-            :size="16"
-          />
+          <component :is="expandedIds.has(item.id) ? ChevronDown : ChevronRight" :size="16" />
         </button>
 
         <SidebarMenu

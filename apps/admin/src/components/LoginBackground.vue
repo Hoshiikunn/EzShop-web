@@ -92,8 +92,7 @@ const sparkColors = [
 
 const sparks: Spark[] = [];
 
-const prefersReducedMotion = () =>
-  window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 let ctx: CanvasRenderingContext2D | null = null;
 let canvasWidth = 0;
@@ -243,8 +242,10 @@ function drawOrbitDots(timeSec: number) {
 
   for (const orbit of orbits) {
     const angle = (timeSec / orbit.periodSec) * Math.PI * 2;
-    const x = (orbit.cxPct / 100) * canvasWidth + Math.cos(angle) * (orbit.rxPct / 100) * canvasWidth;
-    const y = (orbit.cyPct / 100) * canvasHeight + Math.sin(angle) * (orbit.ryPct / 100) * canvasHeight;
+    const x =
+      (orbit.cxPct / 100) * canvasWidth + Math.cos(angle) * (orbit.rxPct / 100) * canvasWidth;
+    const y =
+      (orbit.cyPct / 100) * canvasHeight + Math.sin(angle) * (orbit.ryPct / 100) * canvasHeight;
 
     ctx.beginPath();
     ctx.fillStyle = orbit.glow;
@@ -476,13 +477,7 @@ onBeforeUnmount(() => {
       <ellipse cx="1180" cy="120" rx="480" ry="310" fill="url(#pinkGlow)" />
       <ellipse cx="700" cy="680" rx="420" ry="230" fill="url(#cyanGlow)" />
 
-      <rect
-        class="dot-grid"
-        width="1440"
-        height="900"
-        fill="url(#dotGrid)"
-        mask="url(#topFade)"
-      />
+      <rect class="dot-grid" width="1440" height="900" fill="url(#dotGrid)" mask="url(#topFade)" />
     </svg>
 
     <canvas ref="canvasRef" class="dynamic-canvas"></canvas>

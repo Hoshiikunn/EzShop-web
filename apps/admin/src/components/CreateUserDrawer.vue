@@ -24,9 +24,7 @@ const roleOptions = ref<RoleListItem[]>([]);
 const roleLoading = ref(false);
 const permissionStore = usePermissionStore();
 
-const canManageRoleOptions = computed(() =>
-  permissionStore.hasPermission('sys:role:list'),
-);
+const canManageRoleOptions = computed(() => permissionStore.hasPermission('sys:role:list'));
 
 const enabledRoles = computed(() => roleOptions.value.filter((role) => role.status === 1));
 

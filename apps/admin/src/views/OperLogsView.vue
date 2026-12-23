@@ -14,11 +14,7 @@ import {
   User,
 } from 'lucide-vue-next';
 import { sysLogApi } from '@/api/sys-log';
-import type {
-  OperLogPageItem,
-  OperLogPageQuery,
-  OperLogStatus,
-} from '@/types/api';
+import type { OperLogPageItem, OperLogPageQuery, OperLogStatus } from '@/types/api';
 import { formatDateTime } from '@/utils/format';
 import { usePermissionStore } from '@/stores/permissions';
 
@@ -29,18 +25,12 @@ const selectedLogs = ref<OperLogPageItem[]>([]);
 const deleting = ref(false);
 const permissionStore = usePermissionStore();
 
-const canQueryOperLogs = computed(() =>
-  permissionStore.hasPermission('sys:log:oper:query'),
-);
-const canDeleteOperLogs = computed(() =>
-  permissionStore.hasPermission('sys:log:oper:delete'),
-);
+const canQueryOperLogs = computed(() => permissionStore.hasPermission('sys:log:oper:query'));
+const canDeleteOperLogs = computed(() => permissionStore.hasPermission('sys:log:oper:delete'));
 
 const selectedCount = computed(() => selectedLogs.value.length);
 
-const batchDeleteDisabled = computed(
-  () => deleting.value || selectedCount.value === 0,
-);
+const batchDeleteDisabled = computed(() => deleting.value || selectedCount.value === 0);
 
 const detailVisible = ref(false);
 const detailLog = ref<OperLogPageItem | null>(null);
@@ -59,9 +49,7 @@ const filters = reactive({
   createTimeRange: null as [string, string] | null,
 });
 
-function normalizeOptionalStatus(
-  value: OperLogStatus | undefined,
-): OperLogStatus | undefined {
+function normalizeOptionalStatus(value: OperLogStatus | undefined): OperLogStatus | undefined {
   return value === 0 || value === 1 ? value : undefined;
 }
 
@@ -167,10 +155,7 @@ function formatElapsed(elapsedMs?: number): string {
 }
 
 function highlightJson(code: string): string {
-  const escaped = code
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;');
+  const escaped = code.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
   return escaped.replace(
     /("(?:\\.|[^"\\])*")(\s*:)?|\b(true|false|null)\b|(-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)/g,
@@ -415,11 +400,7 @@ onMounted(() => {
           fixed="right"
         >
           <template #default="{ row }">
-            <button
-              class="table-action"
-              type="button"
-              @click.stop="openDetail(row)"
-            >
+            <button class="table-action" type="button" @click.stop="openDetail(row)">
               <Eye :size="15" />
               <span>详情</span>
             </button>
