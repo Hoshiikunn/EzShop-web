@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ChevronDown, ChevronRight } from 'lucide-vue-next';
+import { ChevronDown, ChevronRight, ExternalLink } from 'lucide-vue-next';
 import { RouterLink } from 'vue-router';
 import { resolveMenuIcon } from '@/utils/menu-icons';
 import type { SidebarMenuItem } from '@/utils/dynamic-routes';
@@ -49,8 +49,20 @@ function hasActiveChild(item: SidebarMenuItem): boolean {
       </li>
 
       <li v-else>
+        <a
+          v-if="item.external && item.path"
+          :href="item.path"
+          class="sidebar-link sidebar-link-external"
+          target="_blank"
+          rel="noopener noreferrer"
+          title="在新标签页打开"
+        >
+          <component :is="resolveMenuIcon(item.icon)" :size="18" />
+          <span>{{ item.menuName }}</span>
+          <ExternalLink :size="16" />
+        </a>
         <RouterLink
-          v-if="item.path"
+          v-else-if="item.path"
           :to="item.path"
           class="sidebar-link"
           :class="{ active: item.path === activePath }"
@@ -114,6 +126,10 @@ function hasActiveChild(item: SidebarMenuItem): boolean {
 }
 
 .sidebar-group-toggle > svg:last-child {
+  margin-left: auto;
+}
+
+.sidebar-link-external > svg:last-child {
   margin-left: auto;
 }
 
