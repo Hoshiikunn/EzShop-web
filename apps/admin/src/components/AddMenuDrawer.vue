@@ -211,7 +211,7 @@ function buildPayload(): MenuCreatePayload {
       ...common,
       menuType,
       path: form.path.trim() || undefined,
-      component: form.component.trim() || undefined,
+      component: form.openStyle === 1 ? undefined : form.component.trim() || undefined,
       icon,
       visible: form.visible,
       openStyle: form.openStyle,
@@ -304,6 +304,16 @@ watch(
 
 watch(() => form.menuType, clearMenuFields);
 
+// 外部菜单不使用组件路径，切换为外部时清掉残留值
+watch(
+  () => form.openStyle,
+  (value) => {
+    if (value === 1) {
+      form.component = '';
+    }
+  },
+);
+
 watch(visible, (value) => {
   if (value) {
     void loadMenuList();
@@ -358,11 +368,24 @@ watch(visible, (value) => {
         label="路由地址"
         prop="path"
       >
-        <el-input v-model="form.path" maxlength="255" placeholder="选填，请输入路由地址" />
+        <el-input
+          v-model="form.path"
+          maxlength="255"
+          :placeholder="
+            form.menuType === 'C' && form.openStyle === 1
+              ? '请输入完整 URL，例如 https://example.com'
+              : '选填，请输入路由地址'
+          "
+        />
       </el-form-item>
 
       <el-form-item v-if="form.menuType === 'C'" label="组件路径" prop="component">
-        <el-input v-model="form.component" maxlength="255" placeholder="选填，请输入组件路径" />
+        <el-input
+          v-model="form.component"
+          maxlength="255"
+          :disabled="form.openStyle === 1"
+          :placeholder="form.openStyle === 1 ? '外部菜单无需组件路径' : '选填，请输入组件路径'"
+        />
       </el-form-item>
 
       <el-form-item v-if="form.menuType === 'F'" label="权限标识" prop="perms">
