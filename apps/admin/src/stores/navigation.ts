@@ -42,8 +42,7 @@ export const useNavigationStore = defineStore('navigation', {
     initialized: false,
   }),
   getters: {
-    hasRoute: (state) => (path: string) =>
-      state.dynamicRoutes.some((route) => route.path === path),
+    hasRoute: (state) => (path: string) => state.dynamicRoutes.some((route) => route.path === path),
   },
   actions: {
     async ensureNavigation(router: Router) {

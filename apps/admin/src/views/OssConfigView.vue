@@ -15,27 +15,15 @@ const configs = ref<OssConfigItem[]>([]);
 const tableLoading = ref(false);
 const permissionStore = usePermissionStore();
 
-const canQueryOssConfig = computed(() =>
-  permissionStore.hasPermission('sys:oss:config:list'),
-);
-const canViewOssConfigDetail = computed(() =>
-  permissionStore.hasPermission('sys:oss:config:info'),
-);
-const canAddOssConfig = computed(() =>
-  permissionStore.hasPermission('sys:oss:config:add'),
-);
-const canUpdateOssConfig = computed(() =>
-  permissionStore.hasPermission('sys:oss:config:update'),
-);
+const canQueryOssConfig = computed(() => permissionStore.hasPermission('sys:oss:config:list'));
+const canViewOssConfigDetail = computed(() => permissionStore.hasPermission('sys:oss:config:info'));
+const canAddOssConfig = computed(() => permissionStore.hasPermission('sys:oss:config:add'));
+const canUpdateOssConfig = computed(() => permissionStore.hasPermission('sys:oss:config:update'));
 const canChangeOssCredential = computed(() =>
   permissionStore.hasPermission('sys:oss:config:credential'),
 );
-const canChangeOssStatus = computed(() =>
-  permissionStore.hasPermission('sys:oss:config:status'),
-);
-const canDeleteOssConfig = computed(() =>
-  permissionStore.hasPermission('sys:oss:config:delete'),
-);
+const canChangeOssStatus = computed(() => permissionStore.hasPermission('sys:oss:config:status'));
+const canDeleteOssConfig = computed(() => permissionStore.hasPermission('sys:oss:config:delete'));
 
 const addOssConfigVisible = ref(false);
 const editOssConfigVisible = ref(false);
@@ -295,29 +283,14 @@ onMounted(() => {
           <el-empty description="暂无配置" :image-size="72" />
         </template>
         <el-table-column prop="id" label="配置 ID" min-width="170" />
-        <el-table-column
-          prop="configName"
-          label="配置名称"
-          min-width="130"
-          show-overflow-tooltip
-        />
-        <el-table-column
-          prop="configKey"
-          label="配置键"
-          min-width="120"
-          show-overflow-tooltip
-        />
+        <el-table-column prop="configName" label="配置名称" min-width="130" show-overflow-tooltip />
+        <el-table-column prop="configKey" label="配置键" min-width="120" show-overflow-tooltip />
         <el-table-column prop="provider" label="服务商" min-width="100">
           <template #default="{ row }">
             <el-tag effect="light">{{ getOssProviderLabel(row.provider) }}</el-tag>
           </template>
         </el-table-column>
-        <el-table-column
-          prop="endpoint"
-          label="接入域名"
-          min-width="180"
-          show-overflow-tooltip
-        />
+        <el-table-column prop="endpoint" label="接入域名" min-width="180" show-overflow-tooltip />
         <el-table-column prop="region" label="地域" min-width="100" show-overflow-tooltip />
         <el-table-column
           prop="bucketName"
@@ -731,5 +704,4 @@ onMounted(() => {
   opacity: 0.55;
   cursor: not-allowed;
 }
-
 </style>

@@ -1,13 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { flushPromises, mount } from '@vue/test-utils';
 import { createPinia, setActivePinia } from 'pinia';
-import ElementPlus, {
-  ElDrawer,
-  ElMessage,
-  ElOption,
-  ElSelect,
-  ElTable,
-} from 'element-plus';
+import ElementPlus, { ElDrawer, ElMessage, ElOption, ElSelect, ElTable } from 'element-plus';
 import { usePermissionStore } from '@/stores/permissions';
 import type { OssFilePageItem, OssFileStatus } from '@/types/api';
 
@@ -223,9 +217,7 @@ describe('OSS 文件记录页面', () => {
       await wrapper.find('form').trigger('submit');
       await flushPromises();
 
-      expect(pageMock).toHaveBeenLastCalledWith(
-        expect.objectContaining({ status: 1, current: 1 }),
-      );
+      expect(pageMock).toHaveBeenLastCalledWith(expect.objectContaining({ status: 1, current: 1 }));
     });
   });
 

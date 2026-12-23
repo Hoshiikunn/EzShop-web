@@ -51,9 +51,7 @@ const rules: FormRules<OssConfigForm> = {
     { required: true, message: '请输入配置名称', trigger: 'blur' },
     { max: 50, message: '配置名称长度不可超过 50 字符', trigger: 'blur' },
   ],
-  provider: [
-    { required: true, message: '请选择服务商', trigger: 'change' },
-  ],
+  provider: [{ required: true, message: '请选择服务商', trigger: 'change' }],
   endpoint: [
     { required: true, message: '请输入接入域名', trigger: 'blur' },
     {

@@ -240,7 +240,9 @@ async function confirmManualClean() {
   try {
     const result = await sysOssFileApi.clean();
     if (result.failedCount > 0) {
-      ElMessage.warning(`清理完成：成功 ${result.cleanedCount} 个，${result.failedCount} 个失败待重试`);
+      ElMessage.warning(
+        `清理完成：成功 ${result.cleanedCount} 个，${result.failedCount} 个失败待重试`,
+      );
     } else {
       ElMessage.success(`清理完成，共清理 ${result.cleanedCount} 个文件`);
     }
@@ -417,11 +419,7 @@ onMounted(() => {
         </el-table-column>
         <el-table-column v-if="canPreviewOssFiles" label="操作" min-width="90">
           <template #default="{ row }">
-            <button
-              class="table-action"
-              type="button"
-              @click="openPreview(row)"
-            >
+            <button class="table-action" type="button" @click="openPreview(row)">
               <Eye :size="14" />
               预览
             </button>

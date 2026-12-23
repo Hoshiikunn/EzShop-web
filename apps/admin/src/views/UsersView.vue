@@ -1,7 +1,17 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue';
 import { ElMessage, ElMessageBox, type TableInstance } from 'element-plus';
-import { Copy, Eye, KeyRound, Pencil, Power, RefreshCw, Search, Trash2, UserPlus } from 'lucide-vue-next';
+import {
+  Copy,
+  Eye,
+  KeyRound,
+  Pencil,
+  Power,
+  RefreshCw,
+  Search,
+  Trash2,
+  UserPlus,
+} from 'lucide-vue-next';
 import { sysUserApi } from '@/api/sys-user';
 import type {
   UserPageItem,
@@ -554,7 +564,13 @@ onMounted(loadUsers);
       >
         <el-table-column v-if="canDeleteUser" type="selection" min-width="44" />
         <el-table-column prop="id" label="ID" min-width="170" />
-        <el-table-column prop="username" label="用户名" min-width="130" show-overflow-tooltip sortable>
+        <el-table-column
+          prop="username"
+          label="用户名"
+          min-width="130"
+          show-overflow-tooltip
+          sortable
+        >
           <template #default="{ row }">
             {{ row.username }}
             <el-tag v-if="row.isSuperAdmin === 1" size="small" type="warning" effect="light">

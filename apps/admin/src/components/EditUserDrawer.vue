@@ -35,18 +35,13 @@ const avatarFile = ref<File | null>(null);
 const roleOptions = ref<EditRoleOption[]>([]);
 const permissionStore = usePermissionStore();
 
-const canManageRoleOptions = computed(() =>
-  permissionStore.hasPermission('sys:role:list'),
-);
+const canManageRoleOptions = computed(() => permissionStore.hasPermission('sys:role:list'));
 
 type EditRoleOption = RoleBriefItem & {
   status?: 0 | 1;
 };
 
-type EditUserForm = Omit<
-  UserUpdatePayload,
-  'avatarKey' | 'gender' | 'mobile' | 'email'
-> & {
+type EditUserForm = Omit<UserUpdatePayload, 'avatarKey' | 'gender' | 'mobile' | 'email'> & {
   avatarKey: string;
   gender: Gender | undefined;
   mobile: string;
@@ -157,9 +152,7 @@ async function loadUser(userId: UserId) {
     const needsRoleList = canManageRoleOptions.value;
     const [userResult, roleResult] = await Promise.allSettled([
       sysUserApi.info(userId),
-      needsRoleList
-        ? sysRoleApi.list()
-        : Promise.resolve<RoleListItem[] | null>(null),
+      needsRoleList ? sysRoleApi.list() : Promise.resolve<RoleListItem[] | null>(null),
     ]);
 
     if (requestToken !== loadUserToken) {

@@ -115,12 +115,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <el-dialog
-    v-model="visible"
-    title="编辑头像"
-    width="min(640px, 92vw)"
-    @closed="destroyCropper"
-  >
+  <el-dialog v-model="visible" title="编辑头像" width="min(640px, 92vw)" @closed="destroyCropper">
     <div ref="stageRef" class="editor-stage">
       <img ref="imageRef" :src="imgSrc" alt="待编辑的头像图片" />
     </div>

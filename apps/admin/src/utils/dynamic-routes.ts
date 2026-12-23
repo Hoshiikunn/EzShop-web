@@ -74,7 +74,8 @@ export function buildMenuRoutes(nodes: MenuTreeNode[], parentPath = ''): MenuRou
       {
         path: routePath,
         name: `menu-${node.id}`,
-        component: resolveViewComponent(node.component) ?? (() => import('../views/NotFoundView.vue')),
+        component:
+          resolveViewComponent(node.component) ?? (() => import('../views/NotFoundView.vue')),
         meta: {
           title: node.menuName,
           menuId: node.id,
@@ -85,10 +86,7 @@ export function buildMenuRoutes(nodes: MenuTreeNode[], parentPath = ''): MenuRou
   });
 }
 
-export function buildSidebarTree(
-  nodes: MenuTreeNode[],
-  parentPath = '',
-): SidebarMenuItem[] {
+export function buildSidebarTree(nodes: MenuTreeNode[], parentPath = ''): SidebarMenuItem[] {
   return nodes.flatMap((node) => {
     if (node.menuType === 'F' || node.visible !== 1) {
       return [];
@@ -123,16 +121,13 @@ export function buildSidebarTree(
         menuName: node.menuName,
         path: routePath,
         icon: node.icon,
-          children: [],
+        children: [],
       },
     ];
   });
 }
 
-export function collectActiveMenuIds(
-  nodes: SidebarMenuItem[],
-  activePath: string,
-): string[] {
+export function collectActiveMenuIds(nodes: SidebarMenuItem[], activePath: string): string[] {
   return nodes.flatMap((node) => {
     const activeChildIds = collectActiveMenuIds(node.children, activePath);
 

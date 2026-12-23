@@ -3,11 +3,7 @@ import { computed, onMounted, reactive, ref } from 'vue';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import { RefreshCw, Search, Trash2 } from 'lucide-vue-next';
 import { sysLogApi } from '@/api/sys-log';
-import type {
-  LoginLogPageItem,
-  LoginLogPageQuery,
-  LoginLogStatus,
-} from '@/types/api';
+import type { LoginLogPageItem, LoginLogPageQuery, LoginLogStatus } from '@/types/api';
 import { formatDateTime } from '@/utils/format';
 import { usePermissionStore } from '@/stores/permissions';
 
@@ -18,18 +14,12 @@ const selectedLogs = ref<LoginLogPageItem[]>([]);
 const deleting = ref(false);
 const permissionStore = usePermissionStore();
 
-const canQueryLoginLogs = computed(() =>
-  permissionStore.hasPermission('sys:log:login:query'),
-);
-const canDeleteLoginLogs = computed(() =>
-  permissionStore.hasPermission('sys:log:login:delete'),
-);
+const canQueryLoginLogs = computed(() => permissionStore.hasPermission('sys:log:login:query'));
+const canDeleteLoginLogs = computed(() => permissionStore.hasPermission('sys:log:login:delete'));
 
 const selectedCount = computed(() => selectedLogs.value.length);
 
-const batchDeleteDisabled = computed(
-  () => deleting.value || selectedCount.value === 0,
-);
+const batchDeleteDisabled = computed(() => deleting.value || selectedCount.value === 0);
 
 const pagination = reactive({
   current: 1,
@@ -43,9 +33,7 @@ const filters = reactive({
   createTimeRange: null as [string, string] | null,
 });
 
-function normalizeOptionalStatus(
-  value: LoginLogStatus | undefined,
-): LoginLogStatus | undefined {
+function normalizeOptionalStatus(value: LoginLogStatus | undefined): LoginLogStatus | undefined {
   return value === 0 || value === 1 ? value : undefined;
 }
 
@@ -273,12 +261,7 @@ onMounted(() => {
           min-width="120"
           show-overflow-tooltip
         />
-        <el-table-column
-          prop="os"
-          label="操作系统"
-          min-width="260"
-          show-overflow-tooltip
-        />
+        <el-table-column prop="os" label="操作系统" min-width="260" show-overflow-tooltip />
         <el-table-column prop="browser" label="浏览器" min-width="110" show-overflow-tooltip />
         <el-table-column label="状态" min-width="80">
           <template #default="{ row }">

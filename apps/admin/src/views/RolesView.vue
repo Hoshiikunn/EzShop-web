@@ -426,13 +426,14 @@ async function handleRoleUpdated(roleId: RoleId) {
         @row-click="openDetail"
       >
         <el-table-column prop="id" label="ID" min-width="170" />
-        <el-table-column prop="roleName" label="角色名称" min-width="140" show-overflow-tooltip sortable />
         <el-table-column
-          prop="roleKey"
-          label="角色权限字符"
-          min-width="160"
+          prop="roleName"
+          label="角色名称"
+          min-width="140"
           show-overflow-tooltip
-        >
+          sortable
+        />
+        <el-table-column prop="roleKey" label="角色权限字符" min-width="160" show-overflow-tooltip>
           <template #default="{ row }">
             <code class="role-key">{{ row.roleKey }}</code>
           </template>
@@ -459,11 +460,7 @@ async function handleRoleUpdated(roleId: RoleId) {
                 :disabled="statusChangingId === row.id || deletingRoleId === row.id"
                 @change="(value: RoleStatus) => changeRoleStatus(row, value)"
               />
-              <el-tag
-                v-else
-                :type="row.status === 1 ? 'success' : 'danger'"
-                effect="light"
-              >
+              <el-tag v-else :type="row.status === 1 ? 'success' : 'danger'" effect="light">
                 {{ row.status === 1 ? '启用' : '禁用' }}
               </el-tag>
             </div>

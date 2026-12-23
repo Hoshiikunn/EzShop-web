@@ -57,9 +57,7 @@ const rules: FormRules<OssConfigForm> = {
       trigger: 'blur',
     },
   ],
-  provider: [
-    { required: true, message: '请选择服务商', trigger: 'change' },
-  ],
+  provider: [{ required: true, message: '请选择服务商', trigger: 'change' }],
   endpoint: [
     { required: true, message: '请输入接入域名', trigger: 'blur' },
     {

@@ -158,9 +158,7 @@ const rules = computed<FormRules<MenuForm>>(() => ({
       ? [{ required: true, message: '请选择可见性', trigger: 'change' }]
       : [],
   openStyle:
-    form.menuType === 'C'
-      ? [{ required: true, message: '请选择打开方式', trigger: 'change' }]
-      : [],
+    form.menuType === 'C' ? [{ required: true, message: '请选择打开方式', trigger: 'change' }] : [],
 }));
 
 function resetForm() {
@@ -304,10 +302,7 @@ watch(
   },
 );
 
-watch(
-  () => form.menuType,
-  clearMenuFields,
-);
+watch(() => form.menuType, clearMenuFields);
 
 watch(visible, (value) => {
   if (value) {

@@ -411,10 +411,7 @@ onMounted(() => {
             <div>
               <dt>图标</dt>
               <dd>
-                <span
-                  v-if="detail.menuType !== 'F' && detail.icon"
-                  class="icon-display"
-                >
+                <span v-if="detail.menuType !== 'F' && detail.icon" class="icon-display">
                   <component
                     :is="resolveMenuIcon(detail.icon)"
                     v-if="resolveMenuIcon(detail.icon)"

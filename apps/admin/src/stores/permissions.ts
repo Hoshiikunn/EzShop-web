@@ -30,8 +30,8 @@ export const usePermissionStore = defineStore('permissions', {
       );
     },
     hasAllPermissions: (state) => (requiredPermissions: string[]) =>
-      requiredPermissions.every((permission) =>
-        state.permissions.has('*') || state.permissions.has(permission),
+      requiredPermissions.every(
+        (permission) => state.permissions.has('*') || state.permissions.has(permission),
       ),
   },
   actions: {

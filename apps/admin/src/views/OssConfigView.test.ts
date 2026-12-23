@@ -83,10 +83,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   pinia = createPinia();
   setActivePinia(pinia);
-  usePermissionStore().permissions = new Set([
-    'sys:oss:config:list',
-    'sys:oss:config:info',
-  ]);
+  usePermissionStore().permissions = new Set(['sys:oss:config:list', 'sys:oss:config:info']);
   listMock.mockResolvedValue(configList);
   infoMock.mockResolvedValue(configList[0]);
 });
