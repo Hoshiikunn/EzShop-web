@@ -12,6 +12,7 @@ export interface SidebarMenuItem {
   menuName: string;
   path?: string;
   icon?: string;
+  external?: boolean;
   children: SidebarMenuItem[];
 }
 
@@ -66,7 +67,7 @@ export function buildMenuRoutes(nodes: MenuTreeNode[], parentPath = ''): MenuRou
       return buildMenuRoutes(node.children ?? [], routePath);
     }
 
-    if (node.menuType !== 'C' || !routePath || routePath === '/dashboard') {
+    if (node.menuType !== 'C' || node.openStyle === 1 || !routePath || routePath === '/dashboard') {
       return [];
     }
 
@@ -111,7 +112,10 @@ export function buildSidebarTree(nodes: MenuTreeNode[], parentPath = ''): Sideba
       ];
     }
 
-    if (!routePath) {
+    const external = node.openStyle === 1;
+    const itemPath = external ? node.path?.trim() : routePath;
+
+    if (!itemPath) {
       return [];
     }
 
@@ -119,8 +123,9 @@ export function buildSidebarTree(nodes: MenuTreeNode[], parentPath = ''): Sideba
       {
         id: node.id,
         menuName: node.menuName,
-        path: routePath,
+        path: itemPath,
         icon: node.icon,
+        external,
         children: [],
       },
     ];
