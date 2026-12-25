@@ -52,7 +52,7 @@ const canEditUser = computed(() => permissionStore.hasPermission('sys:user:updat
 const canChangeUserStatus = computed(() => permissionStore.hasPermission('sys:user:status'));
 const canDeleteUser = computed(() => permissionStore.hasPermission('sys:user:delete'));
 const canResetUserPassword = computed(() =>
-  permissionStore.hasPermission('sys:user:reset-password'),
+  permissionStore.hasPermission('sys:user:reset:password'),
 );
 const canShowUserActions = computed(
   () =>
