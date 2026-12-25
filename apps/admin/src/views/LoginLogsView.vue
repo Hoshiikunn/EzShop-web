@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue';
 import { ElMessage, ElMessageBox } from 'element-plus';
-import { RefreshCw, Search, Trash2 } from 'lucide-vue-next';
+import { RefreshCw, Search, Trash2 } from '@lucide/vue';
 import { sysLogApi } from '@/api/sys-log';
 import type { LoginLogPageItem, LoginLogPageQuery, LoginLogStatus } from '@/types/api';
 import { formatDateTime } from '@/utils/format';

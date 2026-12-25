@@ -12,7 +12,7 @@ import {
   Search,
   Trash2,
   User,
-} from 'lucide-vue-next';
+} from '@lucide/vue';
 import { sysLogApi } from '@/api/sys-log';
 import type { OperLogPageItem, OperLogPageQuery, OperLogStatus } from '@/types/api';
 import { formatDateTime } from '@/utils/format';

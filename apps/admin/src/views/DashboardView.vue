@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { ElMessage } from 'element-plus';
-import { Activity, CircleCheck, Clock3, Users } from 'lucide-vue-next';
+import { Activity, CircleCheck, Clock3, Users } from '@lucide/vue';
 import { sysUserApi } from '@/api/sys-user';
 import { useAuthStore } from '@/stores/auth';
 import { formatDuration } from '@/utils/format';

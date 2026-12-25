@@ -36,7 +36,7 @@ EzShop [https://github.com/Hoshiikunn/EzShop](https://github.com/Hoshiikunn/EzSh
 
 - 核心：Vue 3 + TypeScript + Vite
 - 状态与路由：Pinia + Vue Router
-- UI：Element Plus + lucide-vue-next 图标
+- UI：Element Plus + @lucide/vue 图标
 - 请求：Axios + json-bigint（雪花 ID 大整数安全解析）
 - 图片裁剪：cropperjs
 - 测试：Vitest + Vue Test Utils

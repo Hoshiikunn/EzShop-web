@@ -17,13 +17,13 @@ function toIconName(pascalName: string): string {
     .toLowerCase();
 }
 
-// lucide-vue-next 通过动态 import 懒加载，全量图标打包为独立 chunk，不拖慢首屏。
+// @lucide/vue 通过动态 import 懒加载，全量图标打包为独立 chunk，不拖慢首屏。
 export async function loadMenuIconOptions(): Promise<MenuIconOption[]> {
   if (iconOptionsCache) {
     return iconOptionsCache;
   }
 
-  const lucideModule = await import('lucide-vue-next');
+  const lucideModule = await import('@lucide/vue');
   const options: MenuIconOption[] = [];
   const seenNames = new Set<string>();
 

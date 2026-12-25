@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, reactive, ref, watch } from 'vue';
 import { ElMessage, type FormInstance, type FormRules } from 'element-plus';
-import { Copy, RotateCcw } from 'lucide-vue-next';
+import { Copy, RotateCcw } from '@lucide/vue';
 import { sysUserApi } from '@/api/sys-user';
 import { sysRoleApi } from '@/api/sys-role';
 import AvatarFileInput from '@/components/AvatarFileInput.vue';

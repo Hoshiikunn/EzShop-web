@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue';
 import { ElMessage, ElMessageBox } from 'element-plus';
-import { BrushCleaning, Eye, RefreshCw, Search, Trash2 } from 'lucide-vue-next';
+import { BrushCleaning, Eye, RefreshCw, Search, Trash2 } from '@lucide/vue';
 import { sysOssFileApi } from '@/api/sys-oss-file';
 import type { OssFilePageItem, OssFilePageQuery, OssFileStatus } from '@/types/api';
 import { formatDateTime, formatFileSize } from '@/utils/format';

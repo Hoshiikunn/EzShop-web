@@ -3,7 +3,7 @@ import { computed, onMounted, ref, watchEffect } from 'vue';
 import { storeToRefs } from 'pinia';
 import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router';
 import { ElMessage, ElMessageBox } from 'element-plus';
-import { ChevronDown, LogOut, Settings, UserRound } from 'lucide-vue-next';
+import { ChevronDown, LogOut, Settings, UserRound } from '@lucide/vue';
 import { useAuthStore } from '@/stores/auth';
 import { useNavigationStore } from '@/stores/navigation';
 import SidebarMenu from '@/components/SidebarMenu.vue';

@@ -11,7 +11,7 @@ import {
   Search,
   Trash2,
   UserPlus,
-} from 'lucide-vue-next';
+} from '@lucide/vue';
 import { sysUserApi } from '@/api/sys-user';
 import type {
   UserPageItem,
