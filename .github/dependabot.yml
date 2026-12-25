@@ -1,0 +1,16 @@
+version: 2
+updates:
+  # npm workspaces 单仓：根目录入口覆盖 root 与 apps/admin 清单
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    ignore:
+      # cropperjs 2.x 为 API 不兼容的重写版本，头像裁剪编辑器依赖 1.x
+      - dependency-name: "cropperjs"
+        update-types: ["version-update:semver-major"]
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
