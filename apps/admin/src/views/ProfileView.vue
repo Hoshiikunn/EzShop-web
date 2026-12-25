@@ -2,7 +2,7 @@
 import { computed, onMounted, reactive, ref, watch } from 'vue';
 import { storeToRefs } from 'pinia';
 import { ElMessage, type FormInstance, type FormRules } from 'element-plus';
-import { Camera, RefreshCw } from 'lucide-vue-next';
+import { Camera, RefreshCw } from '@lucide/vue';
 import { useRouter } from 'vue-router';
 import { profileApi } from '@/api/profile';
 import { useAuthStore } from '@/stores/auth';

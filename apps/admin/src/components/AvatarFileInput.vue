@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue';
 import { ElMessage } from 'element-plus';
-import { FileImage, ImagePlus, Trash2 } from 'lucide-vue-next';
+import { FileImage, ImagePlus, Trash2 } from '@lucide/vue';
 
 const model = defineModel<File | null>({
   required: true,

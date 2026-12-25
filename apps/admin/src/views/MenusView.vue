@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
 import { ElMessage, ElMessageBox } from 'element-plus';
-import { Eye, Pencil, Plus, Trash2 } from 'lucide-vue-next';
+import { Eye, Pencil, Plus, Trash2 } from '@lucide/vue';
 import { sysMenuApi } from '@/api/sys-menu';
 import type { MenuId, MenuInfo, MenuItem } from '@/types/api';
 import { formatDateTime } from '@/utils/format';

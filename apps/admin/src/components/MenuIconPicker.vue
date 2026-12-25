@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { ElMessage, type PopoverInstance } from 'element-plus';
-import { Search, X } from 'lucide-vue-next';
+import { Search, X } from '@lucide/vue';
 import { loadMenuIconOptions, resolveMenuIcon } from '@/utils/menu-icons';
 import type { MenuIconOption } from '@/utils/menu-icons';
 

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue';
 import { ElMessage, ElMessageBox } from 'element-plus';
-import { Eye, Info, Pencil, Plus, Trash2 } from 'lucide-vue-next';
+import { Eye, Info, Pencil, Plus, Trash2 } from '@lucide/vue';
 import { sysOssApi } from '@/api/sys-oss';
 import type { OssConfigItem, OssConfigStatusPayload } from '@/types/api';
 import AddOssConfigDrawer from '@/components/AddOssConfigDrawer.vue';

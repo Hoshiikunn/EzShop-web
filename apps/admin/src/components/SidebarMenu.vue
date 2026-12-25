@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ChevronDown, ChevronRight, ExternalLink } from 'lucide-vue-next';
+import { ChevronDown, ChevronRight, ExternalLink } from '@lucide/vue';
 import { RouterLink } from 'vue-router';
 import { resolveMenuIcon } from '@/utils/menu-icons';
 import type { SidebarMenuItem } from '@/utils/dynamic-routes';

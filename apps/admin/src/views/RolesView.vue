@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue';
 import { ElMessage, ElMessageBox } from 'element-plus';
-import { Eye, ListTree, Pencil, Plus, RefreshCw, Search, Trash2 } from 'lucide-vue-next';
+import { Eye, ListTree, Pencil, Plus, RefreshCw, Search, Trash2 } from '@lucide/vue';
 import { ApiError } from '@/api/client';
 import { sysRoleApi } from '@/api/sys-role';
 import { sysMenuApi } from '@/api/sys-menu';
