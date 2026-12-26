@@ -8,9 +8,6 @@ EzShop [https://github.com/Hoshiikunn/EzShop](https://github.com/Hoshiikunn/EzSh
 
 - 前端版本跟随后端 `EzShop`，当前 `v0.1.2`；新功能计划跟随后端规划展开，不提前锁定未确定的契约。
 - 已闭环能力：云 OSS（配置管理、头像上传、文件记录治理）、深色模式、xxl-job 控制台外链入口；各版本细节见 GitHub releases。
-- `v0.1.0` 为稳定化版本：Dependabot 依赖治理、图标库迁移 @lucide/vue、重置密码权限标识修复，对齐后端同名版本（无新业务模块）。
-- `v0.1.1` 对齐后端登录防刷防爆破加固（IP 阶梯封禁），前端零改动；同期合入第二批依赖更新（vue-router 5、vitest 5 等）。
-- `v0.1.2` 对齐后端上传内容魔数校验（文件头与扩展名不符拒绝），前端零改动。
 - 前台微信小程序 `apps/weapp` 为预留目录，待前台后端接口确定后初始化。
 
 ## 功能特性（apps/admin）
