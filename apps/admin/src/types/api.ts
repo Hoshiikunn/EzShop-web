@@ -391,6 +391,14 @@ export interface OssFileCleanInfo {
   failedCount: number;
 }
 
+export interface OnlineUserItem {
+  userId: UserId;
+  username: string;
+  realName?: string;
+  lastLoginIp?: string;
+  lastLoginTime?: string;
+}
+
 export interface DashboardLoginTrendItem {
   date: string;
   total: number;
