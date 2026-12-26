@@ -390,3 +390,11 @@ export interface OssFileCleanInfo {
   cleanedCount: number;
   failedCount: number;
 }
+
+export interface OnlineUserItem {
+  userId: UserId;
+  username: string;
+  realName?: string;
+  lastLoginIp?: string;
+  lastLoginTime?: string;
+}
