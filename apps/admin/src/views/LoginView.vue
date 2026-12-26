@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { onBeforeUnmount, reactive, ref } from 'vue';
+import { reactive, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import LoginBackground from '@/components/LoginBackground.vue';
+import { Eye, EyeOff, LockKeyhole, UserRound } from '@lucide/vue';
+import LoginShowcase from '@/components/LoginShowcase.vue';
 import { useAuthStore } from '@/stores/auth';
 
 const router = useRouter();
@@ -14,27 +15,9 @@ const loginForm = reactive({
 });
 
 const formRef = ref<HTMLFormElement | null>(null);
-const backgroundPulse = ref(0);
 const loading = ref(false);
 const errorMessage = ref('');
-const typingTimer = ref<number | null>(null);
-
-function triggerTyping() {
-  backgroundPulse.value += 1;
-
-  if (typingTimer.value) {
-    window.clearTimeout(typingTimer.value);
-  }
-
-  typingTimer.value = window.setTimeout(() => {}, loading.value ? 90 : 150);
-}
-
-function stopTyping() {
-  if (typingTimer.value) {
-    window.clearTimeout(typingTimer.value);
-    typingTimer.value = null;
-  }
-}
+const showPassword = ref(false);
 
 async function handleLogin() {
   if (!formRef.value || loading.value) {
@@ -56,53 +39,77 @@ async function handleLogin() {
     errorMessage.value = error instanceof Error ? error.message : '登录失败';
   } finally {
     loading.value = false;
-    stopTyping();
   }
 }
-
-onBeforeUnmount(stopTyping);
 </script>
 
 <template>
   <main class="login-page">
-    <LoginBackground :pulse="backgroundPulse" />
+    <section class="login-showcase-side">
+      <span class="watermark" aria-hidden="true">E</span>
 
-    <section class="login-stage">
-      <div class="login-intro">
-        <span class="brand-mark">EzShop</span>
-        <h1 class="login-title">后台管理登录</h1>
-        <p class="login-subtitle">账号输入时，背景会回应你</p>
-      </div>
+      <header class="brand">
+        <span class="brand-glyph">E</span>
+        <span class="brand-text">
+          <strong>EzShop 后台管理</strong>
+          <span>简易商店 · 前端管理控制台</span>
+        </span>
+      </header>
 
-      <form ref="formRef" class="login-panel" @submit.prevent="handleLogin">
+      <LoginShowcase />
+
+      <footer class="side-foot">
+        <span>从登录到治理闭环</span>
+        <span>EzShop · Admin Console</span>
+      </footer>
+    </section>
+
+    <section class="login-form-side">
+      <form ref="formRef" class="login-form" @submit.prevent="handleLogin">
+        <h1 class="form-title">登录 EzShop</h1>
+        <p class="form-subtitle">员工账号进入管理控制台</p>
+
         <div class="field">
           <label for="username">用户名</label>
-          <input
-            id="username"
-            v-model="loginForm.username"
-            type="text"
-            name="username"
-            required
-            autocomplete="username"
-            maxlength="20"
-            placeholder="员工账号"
-            @input="triggerTyping"
-          />
+          <div class="control">
+            <UserRound :size="16" />
+            <input
+              id="username"
+              v-model="loginForm.username"
+              type="text"
+              name="username"
+              required
+              autocomplete="username"
+              maxlength="20"
+              placeholder="请输入用户名"
+            />
+          </div>
         </div>
 
         <div class="field">
           <label for="password">密码</label>
-          <input
-            id="password"
-            v-model="loginForm.password"
-            type="password"
-            name="password"
-            required
-            autocomplete="current-password"
-            maxlength="32"
-            placeholder="登录密码"
-            @input="triggerTyping"
-          />
+          <div class="control">
+            <LockKeyhole :size="16" />
+            <input
+              id="password"
+              v-model="loginForm.password"
+              :type="showPassword ? 'text' : 'password'"
+              name="password"
+              required
+              autocomplete="current-password"
+              maxlength="32"
+              placeholder="请输入密码"
+            />
+            <button
+              type="button"
+              class="eye-button"
+              :aria-label="showPassword ? '隐藏密码' : '显示密码'"
+              @click="showPassword = !showPassword"
+            >
+              <EyeOff v-if="showPassword" :size="16" />
+              <Eye v-else :size="16" />
+            </button>
+          </div>
         </div>
 
         <p v-if="errorMessage" class="form-error" role="alert">
@@ -112,6 +119,8 @@ onBeforeUnmount(stopTyping);
         <button class="submit-button" type="submit" :disabled="loading">
           {{ loading ? '正在登录' : '登录' }}
         </button>
+
+        <p class="trust">JWT 会话 · 按钮级权限 · 操作日志</p>
       </form>
     </section>
   </main>
@@ -119,143 +128,241 @@ onBeforeUnmount(stopTyping);
 
 <style scoped>
 .login-page {
-  position: relative;
   display: grid;
+  grid-template-columns: minmax(0, 57fr) minmax(0, 43fr);
   min-height: 100vh;
-  align-items: center;
-  justify-items: center;
-  padding: clamp(16px, 4vw, 48px);
-  isolation: isolate;
+  background: #f8faff;
+  color: #26324d;
+}
+
+.login-showcase-side {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: clamp(20px, 3vw, 40px);
+  background:
+    radial-gradient(560px 320px at 18% 12%, rgba(142, 162, 255, 0.28), transparent 70%),
+    radial-gradient(520px 300px at 88% 86%, rgba(94, 234, 212, 0.16), transparent 70%),
+    linear-gradient(165deg, #1a2140, #232c5c 60%, #2b3a72);
+  color: #ffffff;
   overflow: hidden;
 }
 
-.login-stage {
-  position: relative;
-  z-index: 1;
-  width: min(860px, 100%);
-  display: grid;
-  gap: clamp(18px, 3vw, 36px);
-}
-
-.login-intro {
-  text-align: center;
-}
-
-.brand-mark {
-  display: inline-flex;
-  padding: 6px 12px;
-  border: 1px solid rgba(255, 122, 168, 0.36);
-  border-radius: 999px;
-  color: #ffb2cd;
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  background: rgba(255, 122, 168, 0.12);
-}
-
-.login-title {
-  margin: 14px 0 8px;
-  font-size: clamp(30px, 5vw, 52px);
+.watermark {
+  position: absolute;
+  right: -30px;
+  bottom: -70px;
+  color: rgba(142, 162, 255, 0.07);
+  font-size: 300px;
+  font-weight: 900;
   line-height: 1;
-  letter-spacing: -0.02em;
-  color: transparent;
-  background-image: linear-gradient(120deg, #ffffff, #ffd2e4 26%, #a9b8ff 60%, #7ff0de 100%);
-  background-clip: text;
-  background-size: 180% 100%;
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
+  pointer-events: none;
+  user-select: none;
 }
 
-.login-subtitle {
+.brand {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand-glyph {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #8ea2ff, #5eead4);
+  color: #171d3a;
+  font-size: 18px;
+  font-weight: 900;
+}
+
+.brand-text {
+  display: grid;
+  gap: 3px;
+}
+
+.brand-text strong {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.brand-text span {
+  color: rgba(230, 234, 255, 0.78);
+  font-size: 12px;
+}
+
+.side-foot {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  color: rgba(230, 234, 255, 0.75);
+  font-size: 12px;
+}
+
+.login-form-side {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  padding: clamp(24px, 4vw, 64px);
+}
+
+.login-form {
+  display: grid;
+  gap: 18px;
+  width: min(420px, 100%);
+}
+
+.form-title {
   margin: 0;
-  color: rgba(214, 222, 245, 0.68);
-  font-size: clamp(14px, 2vw, 16px);
+  color: #26324d;
+  font-size: 28px;
+  font-weight: 700;
 }
 
-.login-panel {
-  width: min(440px, 100%);
-  margin-inline: auto;
-  padding: clamp(20px, 3vw, 30px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 16px;
-  background: rgba(15, 20, 38, 0.86);
-  box-shadow: 0 24px 80px rgba(2, 6, 20, 0.42);
+.form-subtitle {
+  margin: -10px 0 6px;
+  color: #55637f;
+  font-size: 14px;
 }
 
 .field {
   display: grid;
   gap: 8px;
-  margin-bottom: 16px;
 }
 
 .field label {
-  color: rgba(214, 222, 245, 0.72);
-  font-size: 13px;
-  font-weight: 650;
+  color: #55637f;
+  font-size: 14px;
+  font-weight: 500;
 }
 
-.field input {
-  width: 100%;
-  height: 48px;
+.control {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 46px;
   padding: 0 14px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid transparent;
   border-radius: 10px;
-  color: #f7f9ff;
-  background: rgba(255, 255, 255, 0.06);
-  outline: none;
+  background: #eef1f9;
+  color: #55637f;
   transition:
     border-color 0.2s ease,
-    box-shadow 0.2s ease;
+    box-shadow 0.2s ease,
+    background 0.2s ease;
 }
 
-.field input::placeholder {
-  color: rgba(214, 222, 245, 0.4);
+.control:focus-within {
+  border-color: #8ea2ff;
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(142, 162, 255, 0.22);
 }
 
-.field input:focus {
-  border-color: var(--ez-primary);
-  box-shadow: 0 0 0 4px rgba(142, 162, 255, 0.16);
+.control input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: #26324d;
+  font-size: 14px;
+}
+
+.control input::placeholder {
+  color: #55637f;
+}
+
+.eye-button {
+  display: grid;
+  place-items: center;
+  padding: 4px;
+  border: 0;
+  background: transparent;
+  color: #55637f;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.eye-button:hover {
+  color: #26324d;
+}
+
+.eye-button:focus-visible,
+.submit-button:focus-visible {
+  outline: 2px solid #2b53c8;
+  outline-offset: 2px;
 }
 
 .form-error {
-  min-height: 20px;
-  margin: 0 0 12px;
-  color: #ff8fae;
+  min-height: 18px;
+  margin: -8px 0 0;
+  color: #d92d20;
   font-size: 13px;
 }
 
 .submit-button {
-  width: 100%;
-  height: 48px;
+  height: 46px;
   border: 0;
   border-radius: 10px;
-  color: #fff;
-  font-weight: 700;
-  background: linear-gradient(120deg, #ff7aa8, #8ea2ff 62%, #5eead4);
+  background: #2b53c8;
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 600;
   cursor: pointer;
-  transition:
-    background 0.2s ease,
-    transform 0.2s ease;
+  transition: background 0.2s ease;
 }
 
 .submit-button:hover:not(:disabled) {
-  filter: brightness(1.08);
-  transform: translateY(-1px);
+  background: #3866f2;
 }
 
 .submit-button:disabled {
-  opacity: 0.72;
+  opacity: 0.7;
   cursor: not-allowed;
 }
 
-@media (max-width: 640px) {
-  .login-stage {
-    align-items: center;
-    justify-items: center;
+.trust {
+  margin: 2px 0 0;
+  color: #55637f;
+  font-size: 12.5px;
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .control,
+  .submit-button,
+  .eye-button {
+    transition: none;
+  }
+}
+
+@media (max-width: 880px) {
+  .login-page {
+    grid-template-columns: 1fr;
   }
 
-  .login-panel {
-    margin-top: -14px;
+  .login-showcase-side {
+    gap: 8px;
+    padding: 20px 20px 24px;
+  }
+
+  .watermark {
+    display: none;
+  }
+
+  .side-foot {
+    display: none;
+  }
+
+  .login-form-side {
+    align-content: start;
+    padding: 28px 20px 44px;
   }
 }
 </style>
