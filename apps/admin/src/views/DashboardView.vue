@@ -1,15 +1,17 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { ElMessage } from 'element-plus';
-import { Activity, CircleCheck, Clock3, Users } from '@lucide/vue';
-import { sysUserApi } from '@/api/sys-user';
+import { Activity, Clock3, FolderClock, Users } from '@lucide/vue';
+import { sysDashboardApi } from '@/api/sys-dashboard';
 import { useAuthStore } from '@/stores/auth';
+import type { DashboardStats } from '@/types/api';
 import { formatDuration } from '@/utils/format';
 
 const authStore = useAuthStore();
-const userTotal = ref<number | null>(null);
+const stats = ref<DashboardStats | null>(null);
 const dashboardLoading = ref(false);
 const currentTime = ref(new Date());
+let loadToken = 0;
 
 const tokenRemaining = computed(() =>
   formatDuration((authStore.expiresAt ?? 0) - currentTime.value.getTime()),
@@ -25,27 +27,59 @@ const clockText = computed(() =>
   }).format(currentTime.value),
 );
 
-const modules = [
-  { title: '登录认证', status: '已接入', detail: 'POST /admin/auth/login' },
-  { title: '登出处理', status: '已接入', detail: 'POST /admin/auth/logout' },
-  { title: '用户分页', status: '已接入', detail: 'GET /admin/sys/user/page' },
-  { title: '用户详情', status: '已接入', detail: 'GET /admin/sys/user/{id}' },
-  { title: '动态菜单', status: '已预留', detail: 'GET /admin/sys/menu/list' },
-];
+const CHART = { width: 700, height: 140 };
+const plotH = CHART.height;
+
+const trend = computed(() => stats.value?.loginTrend ?? []);
+
+const niceMax = computed(() => {
+  const peak = Math.max(1, ...trend.value.map((item) => item.total));
+  return Math.max(4, Math.ceil(peak / 4) * 4);
+});
+
+const ticks = computed(() => [0, 0.25, 0.5, 0.75, 1].map((f) => Math.round(niceMax.value * f)));
+
+const groupW = CHART.width / 7;
+const barW = 14;
+const pairW = barW * 2 + 6;
+
+function barX(index: number, offset: number) {
+  return index * groupW + (groupW - pairW) / 2 + offset;
+}
+
+function barHeight(value: number) {
+  return (value / niceMax.value) * plotH;
+}
+
+function barY(value: number) {
+  return plotH - barHeight(value);
+}
 
 let timer: number | undefined;
 
 async function loadDashboard() {
+  const requestToken = ++loadToken;
   dashboardLoading.value = true;
 
   try {
-    const page = await sysUserApi.page({ current: 1, size: 1 });
-    userTotal.value = page.total;
-  } catch {
-    userTotal.value = null;
-    ElMessage.error('仪表盘数据加载失败');
+    const data = await sysDashboardApi.stats();
+
+    if (requestToken !== loadToken) {
+      return;
+    }
+
+    stats.value = data;
+  } catch (error) {
+    if (requestToken !== loadToken) {
+      return;
+    }
+
+    stats.value = null;
+    ElMessage.error(error instanceof Error ? error.message : '仪表盘数据加载失败');
   } finally {
-    dashboardLoading.value = false;
+    if (requestToken === loadToken) {
+      dashboardLoading.value = false;
+    }
   }
 }
 
@@ -69,7 +103,7 @@ onBeforeUnmount(() => {
       <div>
         <span class="eyebrow">EzShop Console</span>
         <h2>欢迎回来</h2>
-        <p>当前令牌有效期会实时刷新，用户规模来自现有分页接口。</p>
+        <p>概览计数与登录趋势来自后端统计接口，令牌有效期实时刷新。</p>
       </div>
       <div class="clock">
         <strong>{{ clockText }}</strong>
@@ -84,58 +118,133 @@ onBeforeUnmount(() => {
         </div>
         <div>
           <span>系统用户</span>
-          <strong>{{ userTotal ?? '-' }}</strong>
+          <strong>{{ stats?.userTotal ?? '-' }}</strong>
+          <em>启用 {{ stats?.userEnabled ?? '-' }}</em>
         </div>
       </article>
 
       <article class="stat-card">
         <div class="stat-icon cyan">
-          <Clock3 :size="20" />
+          <Activity :size="20" />
         </div>
         <div>
-          <span>令牌剩余</span>
-          <strong>{{ tokenRemaining }}</strong>
+          <span>今日登录</span>
+          <strong>{{ stats?.todayLoginTotal ?? '-' }}</strong>
+          <em>成功 {{ stats?.todayLoginSuccess ?? '-' }}</em>
         </div>
       </article>
 
       <article class="stat-card">
         <div class="stat-icon success">
-          <CircleCheck :size="20" />
+          <FolderClock :size="20" />
         </div>
         <div>
-          <span>登录状态</span>
-          <strong>{{ authStore.isAuthenticated ? '正常' : '已失效' }}</strong>
+          <span>OSS 文件</span>
+          <strong>{{ stats?.ossFileTotal ?? '-' }}</strong>
+          <em>待清理 {{ stats?.ossFilePendingClean ?? '-' }}</em>
         </div>
       </article>
 
       <article class="stat-card">
         <div class="stat-icon muted">
-          <Activity :size="20" />
+          <Clock3 :size="20" />
         </div>
         <div>
-          <span>业务模块</span>
-          <strong>开发中</strong>
+          <span>令牌剩余</span>
+          <strong>{{ tokenRemaining }}</strong>
+          <em>登录状态 {{ authStore.isAuthenticated ? '正常' : '已失效' }}</em>
         </div>
       </article>
     </div>
 
     <div class="panel">
       <div class="panel-head">
-        <h3>后端接口接入状态</h3>
-        <p>菜单接口已预留，等待后端返回结构确定后接入侧边栏。</p>
-      </div>
-
-      <div class="module-list">
-        <div v-for="item in modules" :key="item.title" class="module-row">
-          <div>
-            <strong>{{ item.title }}</strong>
-            <code>{{ item.detail }}</code>
-          </div>
-          <span class="badge" :class="{ reserved: item.status === '已预留' }">{{
-            item.status
-          }}</span>
+        <div>
+          <h3>近 7 日登录趋势</h3>
+          <p>含今日、升序、缺日补零；来源 GET /admin/dashboard/stats。</p>
+        </div>
+        <div class="legend">
+          <span><i class="dot total"></i> 登录次数</span>
+          <span><i class="dot success"></i> 成功次数</span>
         </div>
       </div>
+
+      <p v-if="!trend.length" class="trend-empty">暂无趋势数据</p>
+
+      <div v-else class="trend-wrap">
+        <div class="plot">
+          <span
+            v-for="tick in ticks"
+            :key="tick"
+            class="tick"
+            :style="{ top: `${(1 - tick / niceMax) * 100}%` }"
+          >
+            {{ tick }}
+          </span>
+          <svg
+            class="trend-chart"
+            :viewBox="`0 0 ${CHART.width} ${CHART.height}`"
+            preserveAspectRatio="none"
+            role="img"
+            :aria-label="`近 7 日登录趋势，峰值 ${niceMax} 次`"
+          >
+            <line
+              v-for="tick in ticks"
+              :key="`g-${tick}`"
+              class="grid"
+              x1="0"
+              :x2="CHART.width"
+              :y1="plotH - (tick / niceMax) * plotH"
+              :y2="plotH - (tick / niceMax) * plotH"
+            />
+            <g v-for="(item, index) in trend" :key="item.date">
+              <rect
+                class="bar total"
+                :x="barX(index, 0)"
+                :y="barY(item.total)"
+                :width="barW"
+                :height="Math.max(barHeight(item.total), item.total > 0 ? 2 : 0)"
+                rx="2"
+              >
+                <title>{{ item.date }} 登录 {{ item.total }} 次</title>
+              </rect>
+              <rect
+                class="bar success"
+                :x="barX(index, barW + 6)"
+                :y="barY(item.success)"
+                :width="barW"
+                :height="Math.max(barHeight(item.success), item.success > 0 ? 2 : 0)"
+                rx="2"
+              >
+                <title>{{ item.date }} 成功 {{ item.success }} 次</title>
+              </rect>
+            </g>
+          </svg>
+        </div>
+        <div class="days">
+          <span v-for="item in trend" :key="item.date">{{ item.date.slice(5) }}</span>
+        </div>
+      </div>
+
+      <table v-if="trend.length" class="sr-only">
+        <caption>
+          近 7 日登录趋势数据
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">日期</th>
+            <th scope="col">登录次数</th>
+            <th scope="col">成功次数</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="item in trend" :key="item.date">
+            <th scope="row">{{ item.date }}</th>
+            <td>{{ item.total }}</td>
+            <td>{{ item.success }}</td>
+          </tr>
+        </tbody>
+      </table>
     </div>
   </section>
 </template>
@@ -251,11 +360,26 @@ onBeforeUnmount(() => {
   font-variant-numeric: tabular-nums;
 }
 
+.stat-card em {
+  display: block;
+  margin-top: 2px;
+  color: var(--ez-muted);
+  font-size: 12px;
+  font-style: normal;
+}
+
 .panel {
-  padding: 22px;
+  padding: 18px 22px;
   border: 1px solid var(--ez-line);
   border-radius: 16px;
   background: var(--ez-surface);
+}
+
+.panel-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
 }
 
 .panel-head h3 {
@@ -264,51 +388,106 @@ onBeforeUnmount(() => {
 }
 
 .panel-head p {
-  margin: 5px 0 18px;
+  margin: 5px 0 12px;
   color: var(--ez-muted);
   font-size: 13px;
 }
 
-.module-list {
-  display: grid;
-  gap: 10px;
-}
-
-.module-row {
+.legend {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  min-height: 58px;
-  padding: 10px 14px;
-  border-bottom: 1px solid var(--ez-line);
-}
-
-.module-row:last-child {
-  border-bottom: 0;
-}
-
-.module-row strong {
-  display: block;
-}
-
-.module-row code {
+  gap: 14px;
   color: var(--ez-muted);
-  font-size: 12px;
-}
-
-.badge {
-  padding: 5px 10px;
-  border-radius: 999px;
-  color: var(--ez-success);
-  background: var(--ez-success-bg);
   font-size: 12px;
   white-space: nowrap;
 }
 
-.badge.reserved {
-  color: var(--ez-warning);
-  background: var(--ez-warning-bg);
+.legend span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.dot.total {
+  background: var(--ez-accent);
+}
+
+.dot.success {
+  background: var(--ez-success);
+}
+
+.trend-empty {
+  margin: 12px 0 4px;
+  color: var(--ez-muted);
+  font-size: 13px;
+}
+
+.trend-wrap {
+  display: grid;
+  gap: 6px;
+}
+
+.plot {
+  position: relative;
+  height: 140px;
+  margin-left: 34px;
+}
+
+.tick {
+  position: absolute;
+  right: calc(100% + 8px);
+  transform: translateY(-50%);
+  color: var(--ez-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.trend-chart {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.trend-chart .grid {
+  stroke: var(--ez-line);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.trend-chart .bar.total {
+  fill: var(--ez-accent);
+  opacity: 0.85;
+}
+
+.trend-chart .bar.success {
+  fill: var(--ez-success);
+}
+
+.days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  margin-left: 34px;
+  color: var(--ez-muted);
+  font-size: 12px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 @media (max-width: 920px) {
@@ -318,6 +497,10 @@ onBeforeUnmount(() => {
 
   .hero {
     align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .panel-head {
     flex-direction: column;
   }
 }

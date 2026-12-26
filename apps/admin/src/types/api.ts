@@ -398,3 +398,19 @@ export interface OnlineUserItem {
   lastLoginIp?: string;
   lastLoginTime?: string;
 }
+
+export interface DashboardLoginTrendItem {
+  date: string;
+  total: number;
+  success: number;
+}
+
+export interface DashboardStats {
+  userTotal: number;
+  userEnabled: number;
+  todayLoginTotal: number;
+  todayLoginSuccess: number;
+  ossFileTotal: number;
+  ossFilePendingClean: number;
+  loginTrend: DashboardLoginTrendItem[];
+}
