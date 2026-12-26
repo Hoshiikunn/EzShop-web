@@ -1,0 +1,265 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-26T18:02:00+08:00",
+  "title": "Design System: EzShop Admin Login Surface",
+  "extensions": {
+    "colorMeta": {
+      "night-ink": {
+        "role": "primary",
+        "displayName": "Night Ink",
+        "canonical": "#1a2140",
+        "tonalRamp": [
+          "#0d1226",
+          "#141a33",
+          "#1a2140",
+          "#232c5c",
+          "#2b3a72",
+          "#4a5a94",
+          "#8b97c4",
+          "#e6eaff"
+        ]
+      },
+      "periwinkle": {
+        "role": "secondary",
+        "displayName": "Periwinkle",
+        "canonical": "#8ea2ff",
+        "tonalRamp": [
+          "#1b2450",
+          "#2b3a72",
+          "#3d4f9e",
+          "#5568c4",
+          "#8ea2ff",
+          "#aab9ff",
+          "#cdd6ff",
+          "#eef1ff"
+        ]
+      },
+      "teal": {
+        "role": "tertiary",
+        "displayName": "Teal",
+        "canonical": "#5eead4",
+        "tonalRamp": [
+          "#0c3a33",
+          "#11544a",
+          "#177063",
+          "#229c8b",
+          "#5eead4",
+          "#8ff2e2",
+          "#c0f8ef",
+          "#eafdfb"
+        ]
+      },
+      "action": {
+        "role": "primary",
+        "displayName": "Action Indigo",
+        "canonical": "#2b53c8",
+        "tonalRamp": [
+          "#101f4d",
+          "#182b6b",
+          "#20398f",
+          "#2b53c8",
+          "#3866f2",
+          "#6f8ff7",
+          "#aebffb",
+          "#eef9ff"
+        ]
+      },
+      "panel-bg": {
+        "role": "neutral",
+        "displayName": "Panel Mist",
+        "canonical": "#f8faff",
+        "tonalRamp": [
+          "#26324d",
+          "#3a4763",
+          "#55637f",
+          "#7c8aa8",
+          "#a9b4cc",
+          "#d5dcea",
+          "#eef1f9",
+          "#f8faff"
+        ]
+      },
+      "error": {
+        "role": "semantic",
+        "displayName": "Error Red",
+        "canonical": "#d92d20",
+        "tonalRamp": [
+          "#4d100b",
+          "#6b1610",
+          "#8f1d15",
+          "#b3241a",
+          "#d92d20",
+          "#e4685e",
+          "#f2a9a2",
+          "#fdecea"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Showcase Display",
+        "purpose": "轮播 slide 标题（白字重字重）。"
+      },
+      "title": {
+        "displayName": "Form Title",
+        "purpose": "右面板登录标题。"
+      },
+      "body": {
+        "displayName": "Work Body",
+        "purpose": "输入文字、slide sub、面板 sub。"
+      },
+      "label": {
+        "displayName": "Field Label",
+        "purpose": "字段 label。"
+      },
+      "meta": {
+        "displayName": "Meta",
+        "purpose": "trust 行、tagline、chips。"
+      }
+    },
+    "shadows": [
+      {
+        "name": "art-ground",
+        "value": "ellipse fill #0e1330 opacity 0.5",
+        "purpose": "插画接地投影（SVG 椭圆，非 box-shadow）。"
+      }
+    ],
+    "motion": [
+      {
+        "name": "slide-shift",
+        "value": "opacity/transform 0.32s ease",
+        "purpose": "轮播 slide 切换（translateX ±26px）。"
+      },
+      {
+        "name": "segment-progress",
+        "value": "transform scaleX 6s linear forwards",
+        "purpose": "active 进度段填充；paused 时 animation-play-state paused。"
+      },
+      {
+        "name": "state-fade",
+        "value": "0.2s ease",
+        "purpose": "hover/focus 背景与颜色反馈。"
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "compact",
+        "value": "880px"
+      }
+    ],
+    "focusRings": [
+      {
+        "name": "ring-work",
+        "value": "2px solid #2b53c8, offset 2px",
+        "purpose": "eye/submit focus-visible。"
+      },
+      {
+        "name": "ring-night",
+        "value": "2px solid #8ea2ff, offset 2px",
+        "purpose": "轮播控件/进度段 focus-visible。"
+      },
+      {
+        "name": "ring-input",
+        "value": "1px #8ea2ff + 0 0 0 3px rgba(142,162,255,0.22)",
+        "purpose": "输入 focus-within。"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Submit Button",
+      "kind": "button",
+      "refersTo": "button-submit",
+      "description": "实心 indigo 主提交，无箭头。",
+      "html": "<button class=\"ds-submit\">登录</button>",
+      "css": ".ds-submit { height: 46px; width: 100%; border: 0; border-radius: 10px; background: #2b53c8; color: #fff; font-size: 15px; font-weight: 600; cursor: pointer; transition: background 0.2s ease; } .ds-submit:hover:not(:disabled) { background: #3866f2; } .ds-submit:focus-visible { outline: 2px solid #2b53c8; outline-offset: 2px; } .ds-submit:disabled { opacity: 0.7; cursor: not-allowed; }"
+    },
+    {
+      "name": "Filled Input",
+      "kind": "input",
+      "refersTo": "input-control",
+      "description": "填充式输入，图标前缀，focus 转白加环。",
+      "html": "<div class=\"ds-control\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><circle cx=\"12\" cy=\"8\" r=\"4\"/><path d=\"M4 21c0-4 4-6 8-6s8 2 8 6\"/></svg><input class=\"ds-input\" placeholder=\"请输入用户名\"></div>",
+      "css": ".ds-control { display: flex; align-items: center; gap: 10px; height: 46px; padding: 0 14px; border: 1px solid transparent; border-radius: 10px; background: #eef1f9; color: #55637f; transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease; } .ds-control:focus-within { border-color: #8ea2ff; background: #fff; box-shadow: 0 0 0 3px rgba(142,162,255,0.22); } .ds-input { flex: 1; min-width: 0; height: 100%; border: 0; outline: none; background: transparent; color: #26324d; font-size: 14px; } .ds-input::placeholder { color: #55637f; }"
+    },
+    {
+      "name": "Eye Toggle",
+      "kind": "button",
+      "refersTo": "input-control",
+      "description": "密码可见切换，透明底图标按钮。",
+      "html": "<button class=\"ds-eye\" aria-label=\"显示密码\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7z\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/></svg></button>",
+      "css": ".ds-eye { display: grid; place-items: center; padding: 4px; border: 0; background: transparent; color: #55637f; cursor: pointer; transition: color 0.2s ease; } .ds-eye:hover { color: #26324d; } .ds-eye:focus-visible { outline: 2px solid #2b53c8; outline-offset: 2px; }"
+    },
+    {
+      "name": "Capability Chip",
+      "kind": "chip",
+      "refersTo": "chip-capability",
+      "description": "夜场能力标签，999 圆角半透填充加图标。",
+      "html": "<span class=\"ds-chip\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><circle cx=\"6\" cy=\"6\" r=\"3\"/><circle cx=\"18\" cy=\"18\" r=\"3\"/><path d=\"M6 9v3a3 3 0 0 0 3 3h6\"/></svg>动态菜单</span>",
+      "css": ".ds-chip { display: inline-flex; align-items: center; gap: 7px; padding: 7px 14px; border-radius: 999px; background: rgba(142,162,255,0.18); color: #e6eaff; font-size: 13px; }"
+    },
+    {
+      "name": "Carousel Control",
+      "kind": "button",
+      "refersTo": "carousel-control",
+      "description": "圆形 ghost 轮播前后按钮。",
+      "html": "<button class=\"ds-carousel\" aria-label=\"下一项\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M9 6l6 6-6 6\"/></svg></button>",
+      "css": ".ds-carousel { display: grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: 50%; background: rgba(255,255,255,0.14); color: #fff; cursor: pointer; transition: background 0.2s ease; } .ds-carousel:hover { background: rgba(255,255,255,0.24); } .ds-carousel:focus-visible { outline: 2px solid #8ea2ff; outline-offset: 2px; }"
+    },
+    {
+      "name": "Progress Segment",
+      "kind": "custom",
+      "refersTo": "carousel-control",
+      "description": "三段进度指示，active 段 6s 渐变填充。",
+      "html": "<button class=\"ds-segment ds-segment-active\" aria-label=\"第 1 项\" aria-current=\"true\"><span class=\"ds-segment-fill\"></span></button>",
+      "css": ".ds-segment { position: relative; width: 34px; height: 3px; padding: 0; border: 0; border-radius: 2px; background: rgba(255,255,255,0.28); cursor: pointer; overflow: hidden; } .ds-segment-active { background: rgba(142,162,255,0.45); } .ds-segment:focus-visible { outline: 2px solid #8ea2ff; outline-offset: 2px; } .ds-segment-fill { position: absolute; inset: 0; border-radius: 2px; background: linear-gradient(90deg, #8ea2ff, #5eead4); transform-origin: left; animation: ds-seg 6s linear forwards; } @keyframes ds-seg { from { transform: scaleX(0); } to { transform: scaleX(1); } }"
+    },
+    {
+      "name": "Brand Glyph",
+      "kind": "custom",
+      "refersTo": "chip-capability",
+      "description": "periwinkle→teal 渐变方标，ink E。",
+      "html": "<span class=\"ds-glyph\">E</span>",
+      "css": ".ds-glyph { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; background: linear-gradient(135deg, #8ea2ff, #5eead4); color: #171d3a; font-size: 18px; font-weight: 900; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "「夜航橱窗」（Night Ops Showcase）",
+    "overview": "登录门是产品能力的橱窗：左侧 indigo 夜场以轮播展示真实能力（动态菜单/权限、OSS 治理、深色模式），右侧浅色面板安静地收凭据。场景先证明系统活着，表单随后完成工作。\n\n确认的视觉拒绝：ambient 粒子/浮动柱/呼吸光一类套路动效（「AI 味」）；对参照站的明显抄袭（Arco 纯蓝、isometric 克隆插画、描边方标签、方形轮播控件、白底描边输入、带箭头实心按钮、图标 trust trio）。本世界以自有三色（indigo 夜场 + periwinkle + teal）与换语法后的控件与之区分。",
+    "keyCharacteristics": [
+      "分屏 57/43：左夜场橱窗、右浅色表单；移动端夜场压缩为顶部 band。",
+      "动效仅有目的：轮播切换、进度段填充、focus/hover 反馈；无 ambient 循环。",
+      "插画为代码原生 SVG 正面层叠语法（层叠面板/连接弧线/生命周期环/主题拨盘），非 isometric 克隆。",
+      "文案只陈述真实能力；不仿参照站的验证码/记住我/第三方登录。"
+    ],
+    "rules": [
+      {
+        "name": "The Own-Clothes Rule",
+        "body": "参照站只设 craft bar，不设世界：配色、控件语法、插画语法必须自有；骨架（分屏+轮播+浅表单）可共享。",
+        "section": "colors"
+      },
+      {
+        "name": "The Flat-By-Tone Rule",
+        "body": "深度用明度与光晕表达，不用投影堆叠；玻璃/backdrop-filter 不在本世界（v1 已拒绝）。",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do 动效只服务状态：轮播切换 .32s ease、进度段 6s linear、hover/focus .2s ease。",
+      "Do 在 hover/focus/页面隐藏/≤880px/prefers-reduced-motion 时暂停自动轮播与进度填充。",
+      "Do 用填充式输入 + focus 环承工作态；错误用 #d92d20 直显后端 msg。",
+      "Do 轮播/chips/trust 只陈述真实能力。"
+    ],
+    "donts": [
+      "Don't 引入 ambient 循环动效（浮动柱/旋转环/呼吸光）——#89 性能教训与用户「AI 味」反馈。",
+      "Don't 复用参照站签名语法（Arco 蓝/isometric 克隆/描边方标签/方形控件/白底描边输入/箭头 submit/图标 trust trio）。",
+      "Don't 用 backdrop-filter 玻璃或 box-shadow 堆叠承深度。",
+      "Don't 编造功能（验证码/记住我/第三方登录/租户隔离等）。"
+    ]
+  },
+  "designMdFingerprint": {
+    "algorithm": "sha256",
+    "normalization": "lf-v1",
+    "digest": "83a060d851a58b0a63809ffc2d3a0bed935c267cf4fc355bc1f48d41557a6e22"
+  }
+}
