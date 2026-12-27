@@ -4,7 +4,6 @@ import { ElMessage, type FormInstance, type FormRules } from 'element-plus';
 import { Copy, RotateCcw } from '@lucide/vue';
 import { sysUserApi } from '@/api/sys-user';
 import { sysRoleApi } from '@/api/sys-role';
-import AvatarFileInput from '@/components/AvatarFileInput.vue';
 import type { Gender, RoleId, RoleListItem, UserCreatePayload, UserInitInfo } from '@/types/api';
 import { usePermissionStore } from '@/stores/permissions';
 
@@ -19,7 +18,6 @@ const emit = defineEmits<{
 const formRef = ref<FormInstance>();
 const submitting = ref(false);
 const createdUser = ref<UserInitInfo | null>(null);
-const avatarFile = ref<File | null>(null);
 const roleOptions = ref<RoleListItem[]>([]);
 const roleLoading = ref(false);
 const permissionStore = usePermissionStore();
@@ -28,7 +26,7 @@ const canManageRoleOptions = computed(() => permissionStore.hasPermission('sys:r
 
 const enabledRoles = computed(() => roleOptions.value.filter((role) => role.status === 1));
 
-type CreateUserForm = Omit<UserCreatePayload, 'avatarKey' | 'gender'> & {
+type CreateUserForm = Omit<UserCreatePayload, 'gender'> & {
   gender: Gender | undefined;
   roleIds: RoleId[];
   mobile: string;
@@ -72,10 +70,6 @@ const rules: FormRules<UserCreatePayload> = {
   email: [{ type: 'email', message: '邮箱格式错误', trigger: 'blur' }],
 };
 
-function removeAvatarFile() {
-  avatarFile.value = null;
-}
-
 function buildPayload(): UserCreatePayload {
   const { gender } = form;
 
@@ -100,7 +94,6 @@ function resetForm() {
   form.roleIds = [];
   form.mobile = '';
   form.email = '';
-  removeAvatarFile();
   createdUser.value = null;
   void nextTick(() => formRef.value?.clearValidate());
 }
@@ -237,10 +230,6 @@ watch(visible, (value) => {
             <el-radio-button :value="0">女</el-radio-button>
             <el-radio-button :value="1">男</el-radio-button>
           </el-radio-group>
-        </el-form-item>
-
-        <el-form-item label="头像">
-          <AvatarFileInput v-model="avatarFile" />
         </el-form-item>
 
         <el-form-item label="手机号" prop="mobile">

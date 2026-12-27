@@ -11,7 +11,6 @@ import type {
   UserUpdatePayload,
   UserId,
 } from '@/types/api';
-import AvatarFileInput from '@/components/AvatarFileInput.vue';
 import { usePermissionStore } from '@/stores/permissions';
 
 const props = defineProps<{
@@ -31,7 +30,6 @@ let loadUserToken = 0;
 const formRef = ref<FormInstance>();
 const loading = ref(false);
 const submitting = ref(false);
-const avatarFile = ref<File | null>(null);
 const roleOptions = ref<EditRoleOption[]>([]);
 const permissionStore = usePermissionStore();
 
@@ -41,8 +39,7 @@ type EditRoleOption = RoleBriefItem & {
   status?: 0 | 1;
 };
 
-type EditUserForm = Omit<UserUpdatePayload, 'avatarKey' | 'gender' | 'mobile' | 'email'> & {
-  avatarKey: string;
+type EditUserForm = Omit<UserUpdatePayload, 'gender' | 'mobile' | 'email'> & {
   gender: Gender | undefined;
   mobile: string;
   email: string;
@@ -54,7 +51,6 @@ const form = reactive<EditUserForm>({
   username: '',
   realName: '',
   gender: undefined,
-  avatarKey: '',
   mobile: '',
   email: '',
   roleIds: [],
@@ -93,11 +89,9 @@ function resetForm() {
   form.username = '';
   form.realName = '';
   form.gender = undefined;
-  form.avatarKey = '';
   form.mobile = '';
   form.email = '';
   form.roleIds = [];
-  avatarFile.value = null;
   void formRef.value?.clearValidate();
 }
 
@@ -106,7 +100,6 @@ function fillForm(user: {
   username: string;
   realName?: string;
   gender?: Gender;
-  avatarKey?: string;
   mobile?: string;
   email?: string;
   roles?: RoleBriefItem[];
@@ -115,7 +108,6 @@ function fillForm(user: {
   form.username = user.username;
   form.realName = user.realName ?? '';
   form.gender = user.gender;
-  form.avatarKey = user.avatarKey ?? '';
   form.mobile = user.mobile ?? '';
   form.email = user.email ?? '';
   form.roleIds = user.roles?.map((role) => role.id) ?? [];
@@ -134,7 +126,6 @@ function buildPayload(): UserUpdatePayload {
     username: form.username.trim(),
     realName: form.realName.trim(),
     gender,
-    avatarKey: form.avatarKey.trim(),
     mobile: form.mobile.trim(),
     email: form.email.trim(),
     roleIds: form.roleIds,
@@ -145,7 +136,6 @@ async function loadUser(userId: UserId) {
   const requestToken = ++loadUserToken;
   resetForm();
   loading.value = true;
-  avatarFile.value = null;
   roleOptions.value = [];
 
   try {
@@ -267,10 +257,6 @@ watch(
             <el-radio-button :value="0">女</el-radio-button>
             <el-radio-button :value="1">男</el-radio-button>
           </el-radio-group>
-        </el-form-item>
-
-        <el-form-item label="头像">
-          <AvatarFileInput v-model="avatarFile" />
         </el-form-item>
 
         <el-form-item label="手机号" prop="mobile">
