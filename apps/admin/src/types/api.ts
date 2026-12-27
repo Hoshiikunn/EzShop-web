@@ -71,7 +71,6 @@ export interface UserCreatePayload {
   username: string;
   realName: string;
   gender: Gender;
-  avatarKey?: string;
   mobile?: string;
   email?: string;
   roleIds?: RoleId[];
