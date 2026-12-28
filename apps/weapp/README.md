@@ -18,6 +18,7 @@ H5 调试：`npm run dev --workspace @ezshop/weapp`（5174 端口，`/app` 同�
 前置（账号侧）：后端 EzShop-app 已在 13831 运行，且 `wechat.appid/secret` 已填真实值并重启；开发者工具已扫码登录，你的微信是该小程序项目成员。
 
 1. 微信小程序模拟器：根目录 `npm run dev:weapp` 保持运行，开发者工具导入 `apps/weapp/dist/dev/mp-weixin`（不是源码目录）。`project.config.json` 已带 AppID 与 `urlCheck: false`，可直连本地 13831；改源码自动重编译热重载。
+   若模拟器白屏且报渲染层错误、构建面板大量报错：检查 dev 产物是否缺 `static/`（dev watch 启动早于图标资产生成时，static copy 只在启动跑一次）。重启一次 `dev:weapp` 即自愈。
 2. 真机预览：工具栏「预览」扫码，手机与电脑同局域网；预览者需项目成员或体验成员身份。真机同样依赖「不校验合法域名」开关（开发版默认随工具设置）。
 3. 体验版：工具栏「上传」→ mp 后台「版本管理」设为体验版 → 体验成员扫码。个人主体体验版不审核、不需要类目与支付资质。
 4. H5：`npm run dev --workspace @ezshop/weapp` 后开 http://localhost:5174 ，`/app` 同域代理到 13831，无跨域。
