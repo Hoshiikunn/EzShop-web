@@ -17,3 +17,13 @@ export function parseGmt8(value: string): number | null {
 
   return Number.isFinite(timestamp) ? timestamp : null;
 }
+
+/** 会话到期等时间戳回显为后端同格式 GMT+8 串 */
+export function formatGmt8(timestamp: number): string {
+  const shifted = new Date(timestamp + 8 * 3600 * 1000);
+  const pad = (value: number) => String(value).padStart(2, '0');
+  return (
+    `${shifted.getUTCFullYear()}-${pad(shifted.getUTCMonth() + 1)}-${pad(shifted.getUTCDate())}` +
+    ` ${pad(shifted.getUTCHours())}:${pad(shifted.getUTCMinutes())}:${pad(shifted.getUTCSeconds())}`
+  );
+}

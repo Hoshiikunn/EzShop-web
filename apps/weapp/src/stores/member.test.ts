@@ -80,4 +80,13 @@ describe('useMemberStore', () => {
     store.clearExpired();
     expect(store.session).toBeNull();
   });
+
+  it('seedDemo 落演示会话且昵称自带标注', () => {
+    stubUni('CODE-1', { code: 200, msg: '登录成功', data: loginVO });
+    const store = useMemberStore();
+    store.seedDemo();
+    expect(store.isAuthenticated).toBe(true);
+    expect(store.session?.nickname).toBe('演示会员');
+    expect(tokenStorage.get()?.token).toBe('demo-token');
+  });
 });

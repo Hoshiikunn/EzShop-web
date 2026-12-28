@@ -72,5 +72,16 @@ export const useMemberStore = defineStore('member', {
         this.clear();
       }
     },
+    /** 仅 DEV + H5 预览登录态用的假会话，昵称自带「演示」标注，不请求后端 */
+    seedDemo() {
+      const session: StoredSession = {
+        token: 'demo-token',
+        expiresAt: Date.now() + 8 * 3600 * 1000,
+        memberId: '1000000000000000001',
+        nickname: '演示会员',
+      };
+      tokenStorage.set(session);
+      this.session = session;
+    },
   },
 });

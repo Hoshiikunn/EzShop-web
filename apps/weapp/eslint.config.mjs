@@ -34,4 +34,12 @@ export default tseslint.config(
       'vue/html-self-closing': 'off',
     },
   },
+  {
+    files: ['scripts/**/*.mjs'],
+    languageOptions: {
+      globals: {
+        ...globals.node,
+      },
+    },
+  },
 );
