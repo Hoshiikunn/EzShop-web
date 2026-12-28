@@ -1,0 +1,424 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-28T13:01:24Z",
+  "title": "Design System: EzShop Weapp Customer Surface",
+  "extensions": {
+    "colorMeta": {
+      "bg": {
+        "role": "neutral",
+        "displayName": "Cool Mist",
+        "canonical": "#f5f6f8",
+        "tonalRamp": [
+          "oklch(15% 0.015 255)",
+          "oklch(26% 0.018 255)",
+          "oklch(37% 0.02 255)",
+          "oklch(48% 0.02 255)",
+          "oklch(60% 0.018 255)",
+          "oklch(72% 0.014 255)",
+          "oklch(85% 0.01 255)",
+          "oklch(95% 0.005 255)"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Counter White",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "oklch(15% 0.015 255)",
+          "oklch(26% 0.018 255)",
+          "oklch(37% 0.02 255)",
+          "oklch(48% 0.02 255)",
+          "oklch(60% 0.018 255)",
+          "oklch(72% 0.014 255)",
+          "oklch(85% 0.01 255)",
+          "oklch(97% 0.003 255)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#1f2430",
+        "tonalRamp": [
+          "oklch(15% 0.02 260)",
+          "oklch(22% 0.025 260)",
+          "oklch(33% 0.025 260)",
+          "oklch(45% 0.025 260)",
+          "oklch(58% 0.02 260)",
+          "oklch(71% 0.015 260)",
+          "oklch(84% 0.01 260)",
+          "oklch(95% 0.005 260)"
+        ]
+      },
+      "ink-2": {
+        "role": "neutral",
+        "displayName": "Ink-2",
+        "canonical": "#5a6472",
+        "tonalRamp": [
+          "oklch(15% 0.018 255)",
+          "oklch(26% 0.022 255)",
+          "oklch(37% 0.025 255)",
+          "oklch(47% 0.025 255)",
+          "oklch(60% 0.02 255)",
+          "oklch(72% 0.015 255)",
+          "oklch(85% 0.01 255)",
+          "oklch(95% 0.005 255)"
+        ]
+      },
+      "ink-3": {
+        "role": "neutral",
+        "displayName": "Ink-3",
+        "canonical": "#8a94a6",
+        "tonalRamp": [
+          "oklch(15% 0.015 255)",
+          "oklch(26% 0.02 255)",
+          "oklch(37% 0.022 255)",
+          "oklch(48% 0.022 255)",
+          "oklch(65% 0.022 255)",
+          "oklch(75% 0.015 255)",
+          "oklch(86% 0.01 255)",
+          "oklch(95% 0.005 255)"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "#e6e9ef",
+        "tonalRamp": [
+          "oklch(15% 0.012 255)",
+          "oklch(26% 0.015 255)",
+          "oklch(37% 0.018 255)",
+          "oklch(48% 0.018 255)",
+          "oklch(60% 0.015 255)",
+          "oklch(72% 0.012 255)",
+          "oklch(93% 0.008 255)",
+          "oklch(96% 0.004 255)"
+        ]
+      },
+      "accent": {
+        "role": "primary",
+        "displayName": "EzShop Indigo",
+        "canonical": "#2b53c8",
+        "tonalRamp": [
+          "oklch(15% 0.05 265)",
+          "oklch(26% 0.1 265)",
+          "oklch(36% 0.15 265)",
+          "oklch(45% 0.19 265)",
+          "oklch(58% 0.16 265)",
+          "oklch(71% 0.11 265)",
+          "oklch(84% 0.06 265)",
+          "oklch(95% 0.02 265)"
+        ]
+      },
+      "accent-press": {
+        "role": "primary",
+        "displayName": "Indigo Press",
+        "canonical": "#2346a8",
+        "tonalRamp": [
+          "oklch(15% 0.05 265)",
+          "oklch(24% 0.09 265)",
+          "oklch(38% 0.15 265)",
+          "oklch(45% 0.18 265)",
+          "oklch(58% 0.15 265)",
+          "oklch(71% 0.1 265)",
+          "oklch(84% 0.05 265)",
+          "oklch(95% 0.02 265)"
+        ]
+      },
+      "accent-tint": {
+        "role": "primary",
+        "displayName": "Indigo Tint",
+        "canonical": "#eef2fc",
+        "tonalRamp": [
+          "oklch(15% 0.04 265)",
+          "oklch(26% 0.08 265)",
+          "oklch(37% 0.12 265)",
+          "oklch(48% 0.15 265)",
+          "oklch(60% 0.12 265)",
+          "oklch(73% 0.08 265)",
+          "oklch(86% 0.04 265)",
+          "oklch(96% 0.015 265)"
+        ]
+      },
+      "danger": {
+        "role": "semantic",
+        "displayName": "Signal Red",
+        "canonical": "#b42318",
+        "tonalRamp": [
+          "oklch(15% 0.05 27)",
+          "oklch(26% 0.09 27)",
+          "oklch(36% 0.13 27)",
+          "oklch(45% 0.17 27)",
+          "oklch(58% 0.14 27)",
+          "oklch(71% 0.09 27)",
+          "oklch(84% 0.05 27)",
+          "oklch(95% 0.02 27)"
+        ]
+      },
+      "danger-tint": {
+        "role": "semantic",
+        "displayName": "Red Tint",
+        "canonical": "#fdecea",
+        "tonalRamp": [
+          "oklch(15% 0.04 27)",
+          "oklch(26% 0.08 27)",
+          "oklch(37% 0.12 27)",
+          "oklch(48% 0.15 27)",
+          "oklch(60% 0.12 27)",
+          "oklch(73% 0.08 27)",
+          "oklch(86% 0.04 27)",
+          "oklch(95% 0.018 27)"
+        ]
+      },
+      "danger-press": {
+        "role": "semantic",
+        "displayName": "Red Press",
+        "canonical": "#fbd9d5",
+        "tonalRamp": [
+          "oklch(15% 0.04 27)",
+          "oklch(26% 0.08 27)",
+          "oklch(37% 0.12 27)",
+          "oklch(48% 0.15 27)",
+          "oklch(60% 0.12 27)",
+          "oklch(73% 0.08 27)",
+          "oklch(90% 0.045 27)",
+          "oklch(95% 0.02 27)"
+        ]
+      },
+      "success": {
+        "role": "semantic",
+        "displayName": "Counter Green",
+        "canonical": "#0e6b4d",
+        "tonalRamp": [
+          "oklch(15% 0.04 163)",
+          "oklch(26% 0.07 163)",
+          "oklch(36% 0.1 163)",
+          "oklch(46% 0.12 163)",
+          "oklch(58% 0.1 163)",
+          "oklch(71% 0.07 163)",
+          "oklch(84% 0.04 163)",
+          "oklch(95% 0.015 163)"
+        ]
+      },
+      "success-tint": {
+        "role": "semantic",
+        "displayName": "Green Tint",
+        "canonical": "#e5f4ef",
+        "tonalRamp": [
+          "oklch(15% 0.03 163)",
+          "oklch(26% 0.06 163)",
+          "oklch(37% 0.09 163)",
+          "oklch(48% 0.11 163)",
+          "oklch(60% 0.09 163)",
+          "oklch(73% 0.06 163)",
+          "oklch(86% 0.035 163)",
+          "oklch(95% 0.015 163)"
+        ]
+      },
+      "icon-disabled": {
+        "role": "neutral",
+        "displayName": "Icon Disabled",
+        "canonical": "#b9c1cf",
+        "tonalRamp": [
+          "oklch(15% 0.012 255)",
+          "oklch(26% 0.015 255)",
+          "oklch(37% 0.018 255)",
+          "oklch(48% 0.018 255)",
+          "oklch(60% 0.016 255)",
+          "oklch(72% 0.014 255)",
+          "oklch(80% 0.012 255)",
+          "oklch(95% 0.005 255)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "首页品牌字标「EzShop」，全表面唯一一处。"
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "卡标题（.ezw-title），如「当前能力」「登录 EzShop 顾客端」。"
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "会员昵称（member-name）。"
+      },
+      "action": {
+        "displayName": "Action",
+        "purpose": "按钮标签（EzwButton）；空态标题同字号同字重。"
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "默认正文与行标签，page 基准字号。"
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "次要说明（.ezw-sub）、会话有效期值（tabular-nums）、错误直显行。"
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "pill 标签（可用/开发中/顾客端）。"
+      }
+    },
+    "shadows": [],
+    "motion": [
+      {
+        "name": "press-standard",
+        "value": "background-color 0.18s ease-out, opacity 0.18s ease-out",
+        "purpose": "EzwButton/EzwRow 唯一的过渡：按压与状态颜色位移，无 ambient。"
+      },
+      {
+        "name": "hover-stay",
+        "value": "120ms",
+        "purpose": "uni-app hover-class 停留时长（hover-stay-time），按压反馈一瞬即收。"
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "h5-shell",
+        "value": "560px",
+        "purpose": "H5 ≥560px 时 page 收拢为 max-width 560px 居中，模拟手机壳；mp-weixin 原生全屏。"
+      }
+    ],
+    "iconPipeline": {
+      "provenance": "scripts/gen-icons.mjs（lucide 24 viewBox 几何 + sharp 光栅化）",
+      "tabbar": "81px、stroke 1.8，muted #8a94a6 / accent #2b53c8 双态",
+      "pageIcons": "48px、stroke 2，五变体 default #5a6472 / muted #8a94a6 / disabled #b9c1cf / accent #2b53c8 / success #0e6b4d",
+      "rule": "改色改形必须改脚本重生成；小程序不支持内联 SVG，页内与 tabBar 图标统一走脚本产物。"
+    },
+    "snippetUnits": "组件snippet以 375px 基准把 rpx 折算为 px（1rpx = 0.5px），令牌解析为字面值；运行时 canonical 单位仍是 rpx（750rpx = 屏宽）。"
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "全宽 indigo 主操作（去我的登录/微信一键登录），一屏一个；loading 换文案降透明度，disabled 0.55。",
+      "html": "<button class=\"ds-btn-primary\">去我的登录</button>",
+      "css": ".ds-btn-primary{display:flex;align-items:center;justify-content:center;width:100%;height:44px;border:none;border-radius:12px;background:#2b53c8;color:#fff;font-size:15px;font-weight:600;line-height:1;font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei','Noto Sans SC','Segoe UI',sans-serif;cursor:pointer;transition:background-color .18s ease-out,opacity .18s ease-out}.ds-btn-primary:hover,.ds-btn-primary:active{background:#2346a8}.ds-btn-primary:focus-visible{outline:2px solid #2b53c8;outline-offset:2px}.ds-btn-primary:disabled{opacity:.55;cursor:default}.ds-btn-primary.is-loading{opacity:.8}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "白底描边次操作（空态「去首页看看」），按压底色退回页面冷灰。",
+      "html": "<button class=\"ds-btn-secondary\">去首页看看</button>",
+      "css": ".ds-btn-secondary{display:flex;align-items:center;justify-content:center;width:100%;height:44px;border:1px solid #e6e9ef;border-radius:12px;background:#fff;color:#1f2430;font-size:15px;font-weight:600;line-height:1;font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei','Noto Sans SC','Segoe UI',sans-serif;cursor:pointer;transition:background-color .18s ease-out,opacity .18s ease-out}.ds-btn-secondary:hover,.ds-btn-secondary:active{background:#f5f6f8}.ds-btn-secondary:focus-visible{outline:2px solid #2b53c8;outline-offset:2px}.ds-btn-secondary:disabled{opacity:.55;cursor:default}"
+    },
+    {
+      "name": "Danger Button",
+      "kind": "button",
+      "refersTo": "button-danger",
+      "description": "退出登录专用：Red Tint 底 Signal Red 字，按压加深为 #fbd9d5；点击先走 uni.showModal 二次确认。",
+      "html": "<button class=\"ds-btn-danger\">退出登录</button>",
+      "css": ".ds-btn-danger{display:flex;align-items:center;justify-content:center;width:100%;height:44px;border:none;border-radius:12px;background:#fdecea;color:#b42318;font-size:15px;font-weight:600;line-height:1;font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei','Noto Sans SC','Segoe UI',sans-serif;cursor:pointer;transition:background-color .18s ease-out,opacity .18s ease-out}.ds-btn-danger:hover,.ds-btn-danger:active{background:#fbd9d5}.ds-btn-danger:focus-visible{outline:2px solid #b42318;outline-offset:2px}.ds-btn-danger:disabled{opacity:.55;cursor:default}"
+    },
+    {
+      "name": "Capability Row (live)",
+      "kind": "custom",
+      "refersTo": "row",
+      "description": "能力列表行：leading 图标 + 标签 + 「可用」绿 pill + trailing chevron；按压底色 Cool Mist。",
+      "html": "<div class=\"ds-row\" tabindex=\"0\"><svg class=\"ds-row-icon\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m9 12 2 2 4-4\"/></svg><span class=\"ds-row-label\">微信一键登录</span><span class=\"ds-tag-live\">可用</span><svg class=\"ds-row-chevron\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m9 18 6-6-6-6\"/></svg></div>",
+      "css": ".ds-row{display:flex;align-items:center;gap:10px;padding:13px 0;border-bottom:1px solid #e6e9ef;color:#1f2430;font-size:14px;line-height:1.5;font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei','Noto Sans SC','Segoe UI',sans-serif;cursor:pointer;transition:background-color .18s ease-out}.ds-row:last-child{border-bottom:none}.ds-row:hover,.ds-row:active{background:#f5f6f8}.ds-row:focus-visible{outline:2px solid #2b53c8;outline-offset:-2px}.ds-row-icon{width:20px;height:20px;flex-shrink:0;color:#0e6b4d}.ds-row-label{flex:1}.ds-tag-live{flex-shrink:0;padding:2px 8px;border-radius:999px;font-size:11px;background:#e5f4ef;color:#0e6b4d}.ds-row-chevron{width:16px;height:16px;flex-shrink:0;color:#8a94a6}"
+    },
+    {
+      "name": "Capability Row (disabled)",
+      "kind": "custom",
+      "refersTo": "row-disabled",
+      "description": "开发中能力：disabled 灰图标 + ink-3 标签 + 中性「开发中」pill，无 chevron、无按压反馈。",
+      "html": "<div class=\"ds-row-disabled\" aria-disabled=\"true\"><svg class=\"ds-rowd-icon\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z\"/><path d=\"m3.3 7 8.7 5 8.7-5\"/><path d=\"M12 22V12\"/><path d=\"m7.5 4.27 9 5.15\"/></svg><span class=\"ds-rowd-label\">商品浏览</span><span class=\"ds-tag-dev\">开发中</span></div>",
+      "css": ".ds-row-disabled{display:flex;align-items:center;gap:10px;padding:13px 0;border-bottom:1px solid #e6e9ef;font-size:14px;line-height:1.5;font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei','Noto Sans SC','Segoe UI',sans-serif;cursor:default}.ds-row-disabled:last-child{border-bottom:none}.ds-rowd-icon{width:20px;height:20px;flex-shrink:0;color:#b9c1cf}.ds-rowd-label{flex:1;color:#8a94a6}.ds-tag-dev{flex-shrink:0;padding:2px 8px;border-radius:999px;font-size:11px;background:#f5f6f8;color:#5a6472}"
+    },
+    {
+      "name": "Status Tags",
+      "kind": "chip",
+      "refersTo": "row-tag",
+      "description": "22rpx 全圆 pill 三态：可用（绿）、开发中（中性）、顾客端品牌标签（indigo tint）。",
+      "html": "<div class=\"ds-tags\"><span class=\"ds-tag-live\">可用</span><span class=\"ds-tag-dev\">开发中</span><span class=\"ds-tag-brand\">顾客端</span></div>",
+      "css": ".ds-tags{display:flex;gap:8px;align-items:center;font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei','Noto Sans SC','Segoe UI',sans-serif}.ds-tag-live,.ds-tag-dev,.ds-tag-brand{padding:2px 8px;border-radius:999px;font-size:11px;line-height:1.5}.ds-tag-live{background:#e5f4ef;color:#0e6b4d}.ds-tag-dev{background:#f5f6f8;color:#5a6472}.ds-tag-brand{background:#eef2fc;color:#2b53c8}"
+    },
+    {
+      "name": "Member Head Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "登录后的签名形态：正圆 indigo tint 头像 + 昵称/会员 ID + 分隔线下的会话有效期（tabular-nums）。",
+      "html": "<div class=\"ds-card\"><div class=\"ds-member-head\"><span class=\"ds-avatar\"><svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" width=\"24\" height=\"24\"><circle cx=\"12\" cy=\"8\" r=\"5\"/><path d=\"M20 21a8 8 0 0 0-16 0\"/></svg></span><span class=\"ds-member-meta\"><span class=\"ds-member-name\">演示会员</span><span class=\"ds-member-sub\">会员 ID 1000000000000000001</span></span></div><div class=\"ds-member-line\"><span class=\"ds-member-sub\">会话有效期至</span><span class=\"ds-member-value\">2026-12-29 04:58:10</span></div></div>",
+      "css": ".ds-card{background:#fff;border-radius:12px;padding:16px;font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei','Noto Sans SC','Segoe UI',sans-serif;color:#1f2430}.ds-member-head{display:flex;align-items:center;gap:12px}.ds-avatar{display:flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:50%;background:#eef2fc;color:#2b53c8;flex-shrink:0}.ds-member-meta{display:flex;flex-direction:column;gap:2px;min-width:0}.ds-member-name{font-size:16px;font-weight:600;line-height:1.5;word-break:break-all}.ds-member-sub{font-size:12px;color:#5a6472;line-height:1.5}.ds-member-line{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;padding-top:12px;border-top:1px solid #e6e9ef}.ds-member-value{font-size:12px;color:#5a6472;font-variant-numeric:tabular-nums}"
+    },
+    {
+      "name": "Empty State",
+      "kind": "custom",
+      "refersTo": "empty-state",
+      "description": "诚实空态（购物车）：muted 大图标 + 标题 + 直说能力在建的说明 + 320rpx 宽次按钮。",
+      "html": "<div class=\"ds-empty\"><svg class=\"ds-empty-icon\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"8\" cy=\"21\" r=\"1\"/><circle cx=\"19\" cy=\"21\" r=\"1\"/><path d=\"M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12\"/></svg><span class=\"ds-empty-title\">购物车还是空的</span><span class=\"ds-empty-desc\">加购与结算能力开发中；商品域契约落地后，这里会列出你挑好的商品。</span><span class=\"ds-empty-action\"><button class=\"ds-btn-secondary\">去首页看看</button></span></div>",
+      "css": ".ds-empty{display:flex;flex-direction:column;align-items:center;gap:8px;padding:36px 16px;text-align:center;background:#fff;border-radius:12px;font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei','Noto Sans SC','Segoe UI',sans-serif;color:#1f2430}.ds-empty-icon{width:60px;height:60px;color:#8a94a6}.ds-empty-title{font-size:15px;font-weight:600;line-height:1.5}.ds-empty-desc{font-size:12px;color:#5a6472;line-height:1.5;max-width:240px}.ds-empty-action{width:160px;margin-top:8px}.ds-btn-secondary{display:flex;align-items:center;justify-content:center;width:100%;height:44px;border:1px solid #e6e9ef;border-radius:12px;background:#fff;color:#1f2430;font-size:15px;font-weight:600;line-height:1;cursor:pointer;transition:background-color .18s ease-out}.ds-btn-secondary:hover,.ds-btn-secondary:active{background:#f5f6f8}.ds-btn-secondary:focus-visible{outline:2px solid #2b53c8;outline-offset:2px}"
+    },
+    {
+      "name": "Tab Bar",
+      "kind": "nav",
+      "refersTo": "tab-bar",
+      "description": "原生三 tab（首页/购物车/我的）：白底，未选中文字 #5a6472、选中 indigo；图标为脚本光栅化的 lucide 双态。",
+      "html": "<nav class=\"ds-tabbar\"><a class=\"ds-tab is-active\" href=\"#\"><svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" width=\"24\" height=\"24\"><path d=\"M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/><path d=\"M9 22V12h6v10\"/></svg><span>首页</span></a><a class=\"ds-tab\" href=\"#\"><svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" width=\"24\" height=\"24\"><circle cx=\"8\" cy=\"21\" r=\"1\"/><circle cx=\"19\" cy=\"21\" r=\"1\"/><path d=\"M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12\"/></svg><span>购物车</span></a><a class=\"ds-tab\" href=\"#\"><svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" width=\"24\" height=\"24\"><circle cx=\"12\" cy=\"8\" r=\"5\"/><path d=\"M20 21a8 8 0 0 0-16 0\"/></svg><span>我的</span></a></nav>",
+      "css": ".ds-tabbar{display:flex;background:#fff;border-top:1px solid #e6e9ef;font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei','Noto Sans SC','Segoe UI',sans-serif}.ds-tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0 8px;color:#5a6472;font-size:10px;line-height:1.2;text-decoration:none;transition:color .18s ease-out}.ds-tab:hover{color:#2b53c8}.ds-tab:focus-visible{outline:2px solid #2b53c8;outline-offset:-2px}.ds-tab.is-active{color:#2b53c8}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Honest Counter「诚实柜台」",
+    "overview": "这是一个只摆真货的柜台：首版唯一真实机制是会员会话，登录卡到会员头的状态转变就是主角。顾客进入即懂「这是 EzShop 顾客端、现在能登录/看会话、商城在建」；开发中的能力如实标禁用，拒绝电商类目默认的空货架假商品流。表面性格由用户 pin 死的 canon 定调——「平常生产级项目都用的样式」；craft bar 是「京东 淘宝 拼多多 ，主要以淘宝为主 其余为辅」，只取完成度，不抄视觉。\n\nOperate 模式，手机碎片时间、室内与户外自然光下使用，所以是浅色冷灰底 + 白卡的平静表面：无阴影、以底色差分层，单一 EzShop indigo 承主操作与选中态，语义色只承状态。系统中文 sans 单家族、固定 rpx 尺度，不引入第二字体或装饰色。动效只有 180ms 的按压/状态过渡，无 ambient 循环，可闲置静默。\n\n本表面与 admin 应用世界（--ez-*）及登录页夜场世界完全独立，令牌前缀 --ezw-*，定义于 src/App.vue 的 page 全局块，组件只引令牌不写死色值。图标资产由 scripts/gen-icons.mjs 从 lucide 几何光栅化（小程序不支持内联 SVG），单一 stroke 语法，provenance=脚本。",
+    "keyCharacteristics": [
+      "浅色冷灰底（#f5f6f8）+ 白卡（#ffffff），无阴影、色调分层",
+      "单一 EzShop indigo（#2b53c8）承主操作与选中态；语义色只承状态",
+      "系统中文 sans 单家族，固定 rpx 尺度 22/24/28/30/32/34/44",
+      "24rpx 圆角卡、全宽 88rpx 主按钮、leading 图标 + trailing chevron 列表行",
+      "动效仅 0.18s ease-out 颜色/透明度过渡，无 ambient",
+      "诚实文案：开发中能力标禁用，不伪造商品与价格",
+      "图标单一 stroke 语法，scripts/gen-icons.mjs 光栅化，provenance=脚本"
+    ],
+    "rules": [
+      {
+        "name": "The One Accent Rule",
+        "body": "indigo 只承主操作与选中态；红绿只承状态语义。任何新色必须先以 --ezw-* 令牌入表，组件不得写死色值（唯一例外是 danger 按压填充 #fbd9d5 与图标管线的 disabled 灰）。",
+        "section": "colors"
+      },
+      {
+        "name": "The Honest State Rule",
+        "body": "「可用」= success tint pill + success 图标；「开发中」= 中性 pill + 禁用行（ink-3 标签、disabled 图标、无 chevron）。状态如实标注，不伪造可用性。",
+        "section": "colors"
+      },
+      {
+        "name": "The Fixed rpx Rule",
+        "body": "尺度固定为 22/24/28/30/32/34/44rpx（750rpx = 屏宽），不随视口宽度缩放字号，不用负字距；数字回显（会员 ID、有效期）用 font-variant-numeric: tabular-nums。",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat Counter Rule",
+        "body": "不加阴影、不加玻璃质感；需要分层时先问底色差与 2rpx 分隔线够不够。审计测试：src 下 rg box-shadow 应零命中。",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do 组件只引 --ezw-* 令牌（src/App.vue page 全局定义）；新色先入令牌表再使用。",
+      "Do 用固定 rpx 尺度 22/24/28/30/32/34/44；750rpx = 屏宽，数字回显用 tabular-nums。",
+      "Do 主操作用全宽 88rpx indigo 按钮，一屏一个主按钮；次操作 secondary、退出类 danger。",
+      "Do 语义色只承状态：success #0e6b4d / danger #b42318 配各自 tint 底。",
+      "Do 图标一律走 scripts/gen-icons.mjs 重生成（lucide 几何、单一 stroke 语法），provenance=脚本。",
+      "Do 开发中能力用禁用行 + 中性「开发中」pill 如实标注；可用能力用「可用」绿 pill。",
+      "Do 动效仅 0.18s ease-out 颜色/透明度过渡，按压停留 120ms，可闲置静默。",
+      "Do 底部留 safe-area：padding-bottom calc(32rpx + env(safe-area-inset-bottom))。"
+    ],
+    "donts": [
+      "Don't 伪造商品、价格或可用能力；拒绝空货架假商品流。",
+      "Don't 加 box-shadow、backdrop-filter、ambient 循环动画或多层无限动效。",
+      "Don't 混用 admin --ez-* 或登录页夜场世界令牌；weapp 是独立表面世界。",
+      "Don't 引入第二强调色、渐变装饰或 webfont；indigo 唯一、系统 sans 单家族。",
+      "Don't 随视口缩放字号或用负字距。",
+      "Don't 手绘 SVG 或手改 PNG 绕过图标脚本管线（小程序不支持内联 SVG）。",
+      "Don't 给禁用行保留 chevron 或可点反馈；禁用即无 affordance。"
+    ]
+  },
+  "designMdFingerprint": {
+    "algorithm": "sha256",
+    "normalization": "lf-v1",
+    "digest": "35e8bf96e06cda1df08d3ebb81dd0f8a2a06147620df3c6bffe494b24c91fac4"
+  }
+}
