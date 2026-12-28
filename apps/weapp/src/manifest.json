@@ -1,0 +1,29 @@
+{
+  "name": "EzShop",
+  "appid": "",
+  "description": "EzShop 简易商店顾客端",
+  "versionName": "0.2.0",
+  "versionCode": "100",
+  "transformPx": false,
+  "mp-weixin": {
+    "appid": "wx7b66b43c6e158a75",
+    "setting": {
+      "urlCheck": false,
+      "es6": true,
+      "postcss": true,
+      "minified": true
+    },
+    "usingComponents": true,
+    "lazyCodeLoading": "requiredComponents"
+  },
+  "h5": {
+    "title": "EzShop",
+    "router": {
+      "base": "/"
+    }
+  },
+  "uniStatistics": {
+    "enable": false
+  },
+  "vueVersion": "3"
+}
