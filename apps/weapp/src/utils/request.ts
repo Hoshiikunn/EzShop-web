@@ -1,6 +1,8 @@
 import JSONBig from 'json-bigint';
-import type { Result } from '@/types/api';
+import type { AppLoginVO, Result } from '@/types/api';
 import { tokenStorage } from '@/utils/token-storage';
+import { parseGmt8 } from '@/utils/time';
+import { wxLoginCode } from '@/utils/wx-login';
 
 const jsonBig = JSONBig({ storeAsString: true });
 
@@ -26,9 +28,11 @@ export interface RequestOptions {
   method?: 'GET' | 'POST';
   data?: unknown;
   timeout?: number;
+  /** 登录接口自身跳过 401 静默重登，避免递归 */
+  skipRelogin?: boolean;
 }
 
-export async function requestJson<T>(options: RequestOptions): Promise<T> {
+export async function requestJson<T>(options: RequestOptions, retried = false): Promise<T> {
   const token = tokenStorage.getToken();
   let response: UniApp.RequestSuccessCallbackResult;
 
@@ -70,6 +74,12 @@ export async function requestJson<T>(options: RequestOptions): Promise<T> {
 
   const status = response.statusCode;
   if (status === 401) {
+    if (!options.skipRelogin && !retried) {
+      const renewed = await silentRelogin();
+      if (renewed) {
+        return requestJson<T>(options, true);
+      }
+    }
     tokenStorage.clear();
     throw new ApiError(401, payload?.msg || '登录信息已失效，请重新登录');
   }
@@ -83,4 +93,44 @@ export async function requestJson<T>(options: RequestOptions): Promise<T> {
   }
 
   return payload.data;
+}
+
+let reloginPromise: Promise<boolean> | null = null;
+
+/** 401/过期时的静默重登：并发只登一次，其余排队；失败清会话回 guest */
+export async function silentRelogin(): Promise<boolean> {
+  if (reloginPromise) {
+    return reloginPromise;
+  }
+
+  reloginPromise = (async () => {
+    try {
+      const code = await wxLoginCode();
+      const vo = await requestJson<AppLoginVO>({
+        url: '/app/auth/login',
+        method: 'POST',
+        data: { code },
+        skipRelogin: true,
+      });
+      const expiresAt = parseGmt8(vo.expiresAt);
+      if (!expiresAt) {
+        throw new Error('登录响应缺少有效过期时间');
+      }
+
+      tokenStorage.set({
+        token: vo.token,
+        expiresAt,
+        memberId: vo.memberId,
+        nickname: vo.nickname,
+      });
+      return true;
+    } catch {
+      tokenStorage.clear();
+      return false;
+    } finally {
+      reloginPromise = null;
+    }
+  })();
+
+  return reloginPromise;
 }
