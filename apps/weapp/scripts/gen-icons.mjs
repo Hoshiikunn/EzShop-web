@@ -23,14 +23,20 @@ const ICONS = {
   package:
     '<path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/><path d="m7.5 4.27 9 5.15"/>',
   info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
+  store:
+    '<path d="M2 7l4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"/><path d="M2 7h20"/><path d="M22 7v3a2 2 0 0 1-2 2a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 16 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 12 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 8 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 4 12a2 2 0 0 1-2-2V7"/>',
+  search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+  truck:
+    '<path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.62l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/>',
 };
 
 const COLORS = {
-  default: '#5a6472',
-  muted: '#8a94a6',
-  disabled: '#b9c1cf',
-  accent: '#2b53c8',
-  success: '#0e6b4d',
+  default: '#646a73',
+  muted: '#9aa1a9',
+  disabled: '#c3c9cf',
+  accent: '#fa541c',
+  success: '#0e9f6e',
+  paper: '#ffffff',
 };
 
 function svg(body, size, stroke, color) {
@@ -44,7 +50,7 @@ async function emit(rel, body, size, stroke, color) {
   console.log('wrote', rel);
 }
 
-// tabBar：81px、细笔画、灰/indigo 双态
+// tabBar：81px、细笔画、灰/朱橙双态
 for (const name of ['home', 'cart', 'user']) {
   await emit(`tabbar/${name}.png`, ICONS[name], 81, 1.8, COLORS.muted);
   await emit(`tabbar/${name}-active.png`, ICONS[name], 81, 1.8, COLORS.accent);
@@ -58,3 +64,4 @@ for (const [name, body] of Object.entries(ICONS)) {
   await emit(`icons/${name}-accent.png`, body, 48, 2, COLORS.accent);
   await emit(`icons/${name}-success.png`, body, 48, 2, COLORS.success);
 }
+await emit('icons/user-paper.png', ICONS.user, 48, 2, COLORS.paper);

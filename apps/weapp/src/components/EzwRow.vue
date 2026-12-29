@@ -13,7 +13,7 @@ const props = withDefaults(
   { tag: '', disabled: false, chevron: true, iconVariant: 'default' },
 );
 
-const emit = defineEmits<{ tap: [] }>();
+const emit = defineEmits<{ press: [] }>();
 
 const iconSrc = computed(() => {
   const suffix = props.disabled
@@ -26,7 +26,7 @@ const iconSrc = computed(() => {
 
 function onTap() {
   if (!props.disabled) {
-    emit('tap');
+    emit('press');
   }
 }
 </script>
@@ -35,7 +35,7 @@ function onTap() {
   <view
     class="ezw-row"
     :class="{ 'is-disabled': disabled }"
-    hover-class="ezw-row-hover"
+    :hover-class="disabled ? 'none' : 'ezw-row-hover'"
     :hover-stay-time="120"
     @tap="onTap"
   >
@@ -81,7 +81,7 @@ function onTap() {
 .ezw-row-tag {
   flex-shrink: 0;
   padding: 4rpx 16rpx;
-  border-radius: 999rpx;
+  border-radius: var(--ezw-pill);
   font-size: 22rpx;
   background: var(--ezw-bg);
   color: var(--ezw-ink-2);

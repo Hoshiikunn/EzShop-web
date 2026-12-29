@@ -2,6 +2,7 @@
 import { computed } from 'vue';
 import { onLoad, onShow } from '@dcloudio/uni-app';
 import EzwButton from '@/components/EzwButton.vue';
+import EzwIconCell from '@/components/EzwIconCell.vue';
 import EzwRow from '@/components/EzwRow.vue';
 import { useMemberStore } from '@/stores/member';
 import { formatGmt8 } from '@/utils/time';
@@ -47,83 +48,68 @@ async function onLogout() {
   }
 
   await member.logout();
-  uni.showToast({ title: '已退出登录', icon: 'none' });
+  // 退出反馈用页面状态变化（guest 头部带 + 登录按钮），不叠即时 toast。
 }
 </script>
 
 <template>
   <view class="ezw-page">
-    <view v-if="!loggedIn" class="ezw-card login-card">
-      <image class="login-glyph" src="/static/icons/user-accent.png" mode="aspectFit" />
-      <text class="ezw-title">登录 EzShop 顾客端</text>
-      <text class="ezw-sub login-sub">微信一键登录，建立会员会话；仅用于演示环境。</text>
+    <view class="ezw-band">
+      <view class="member-head">
+        <view class="member-avatar">
+          <image class="member-avatar-icon" src="/static/icons/user-paper.png" mode="aspectFit" />
+        </view>
+        <view class="member-meta">
+          <text class="member-name">{{ loggedIn ? member.session?.nickname : '未登录' }}</text>
+          <text class="member-sub">
+            {{ loggedIn ? `会员 ID ${member.session?.memberId}` : '微信一键登录，建立会员会话' }}
+          </text>
+        </view>
+      </view>
+    </view>
+
+    <template v-if="!loggedIn">
       <EzwButton
         text="微信一键登录"
         loading-text="登录中…"
         :loading="member.loggingIn"
-        @tap="onLogin"
+        @press="onLogin"
       />
       <text v-if="member.loginError" class="login-error" role="alert">{{ member.loginError }}</text>
-    </view>
-
-    <view v-if="!loggedIn" class="ezw-card">
-      <EzwRow icon="receipt" label="我的订单" tag="开发中" disabled />
-      <EzwRow icon="map-pin" label="收货地址" tag="开发中" disabled />
-      <EzwRow icon="settings" label="设置" tag="开发中" disabled />
-    </view>
-
-    <template v-else>
-      <view class="ezw-card">
-        <view class="member-head">
-          <view class="member-avatar">
-            <image
-              class="member-avatar-icon"
-              src="/static/icons/user-accent.png"
-              mode="aspectFit"
-            />
-          </view>
-          <view class="member-meta">
-            <text class="member-name">{{ member.session?.nickname }}</text>
-            <text class="ezw-sub">会员 ID {{ member.session?.memberId }}</text>
-          </view>
-        </view>
-        <view class="member-line">
-          <text class="ezw-sub">会话有效期至</text>
-          <text class="member-value">{{ expiresText }}</text>
-        </view>
-      </view>
-
       <view class="ezw-card">
         <EzwRow icon="receipt" label="我的订单" tag="开发中" disabled />
         <EzwRow icon="map-pin" label="收货地址" tag="开发中" disabled />
         <EzwRow icon="settings" label="设置" tag="开发中" disabled />
       </view>
+    </template>
 
-      <EzwButton type="danger" text="退出登录" @tap="onLogout" />
+    <template v-else>
+      <view class="ezw-card session-card">
+        <text class="ezw-sub">会话有效期至</text>
+        <text class="session-value">{{ expiresText }}</text>
+      </view>
+
+      <view class="ezw-card">
+        <text class="ezw-title grid-title">我的订单</text>
+        <view class="grid">
+          <EzwIconCell icon="receipt" label="待付款" tag="开发中" disabled />
+          <EzwIconCell icon="package" label="待发货" tag="开发中" disabled />
+          <EzwIconCell icon="truck" label="待收货" tag="开发中" disabled />
+          <EzwIconCell icon="check" label="评价" tag="开发中" disabled />
+        </view>
+      </view>
+
+      <view class="ezw-card">
+        <EzwRow icon="map-pin" label="收货地址" tag="开发中" disabled />
+        <EzwRow icon="settings" label="设置" tag="开发中" disabled />
+      </view>
+
+      <EzwButton type="danger" text="退出登录" @press="onLogout" />
     </template>
   </view>
 </template>
 
 <style scoped>
-.login-card {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 16rpx;
-  padding: 56rpx 32rpx;
-  text-align: center;
-}
-.login-glyph {
-  width: 96rpx;
-  height: 96rpx;
-}
-.login-sub {
-  margin-bottom: 16rpx;
-}
-.login-error {
-  font-size: 24rpx;
-  color: var(--ezw-danger);
-}
 .member-head {
   display: flex;
   align-items: center;
@@ -133,39 +119,53 @@ async function onLogout() {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 96rpx;
-  height: 96rpx;
+  width: 112rpx;
+  height: 112rpx;
   border-radius: 50%;
-  background: var(--ezw-accent-tint);
+  background: rgba(255, 255, 255, 0.18);
   flex-shrink: 0;
 }
 .member-avatar-icon {
-  width: 48rpx;
-  height: 48rpx;
+  width: 52rpx;
+  height: 52rpx;
 }
 .member-meta {
   display: flex;
   flex-direction: column;
-  gap: 4rpx;
+  gap: 8rpx;
   min-width: 0;
 }
 .member-name {
-  font-size: 32rpx;
-  font-weight: 600;
+  font-size: 36rpx;
+  font-weight: 700;
+  line-height: 1.2;
   word-break: break-all;
 }
-.member-line {
+.member-sub {
+  font-size: 24rpx;
+  color: #ffffff;
+  word-break: break-all;
+}
+.login-error {
+  font-size: 24rpx;
+  color: var(--ezw-danger);
+  text-align: center;
+}
+.session-card {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 24rpx;
-  margin-top: 24rpx;
-  padding-top: 24rpx;
-  border-top: 2rpx solid var(--ezw-line);
 }
-.member-value {
-  font-size: 24rpx;
+.session-value {
+  font-size: 26rpx;
   color: var(--ezw-ink-2);
   font-variant-numeric: tabular-nums;
+}
+.grid-title {
+  margin-bottom: 24rpx;
+}
+.grid {
+  display: flex;
 }
 </style>

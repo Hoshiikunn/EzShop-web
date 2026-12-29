@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { onLoad, onShow } from '@dcloudio/uni-app';
-import EzwButton from '@/components/EzwButton.vue';
-import EzwRow from '@/components/EzwRow.vue';
+import EzwIconCell from '@/components/EzwIconCell.vue';
+import EzwNotice from '@/components/EzwNotice.vue';
+import EzwSearch from '@/components/EzwSearch.vue';
 import { useMemberStore } from '@/stores/member';
 
 const member = useMemberStore();
@@ -32,32 +33,28 @@ function goProfile() {
       <text class="brand-tag">顾客端</text>
     </view>
 
+    <EzwSearch />
+
     <view class="ezw-card">
-      <text class="ezw-title">当前能力</text>
-      <text class="ezw-sub card-sub">商品域契约接入中，下列状态如实标注。</text>
-      <view class="rows">
-        <EzwRow
-          icon="check"
-          icon-variant="success"
-          label="微信一键登录"
-          tag="可用"
-          @tap="goProfile"
-        />
-        <EzwRow
-          icon="user"
-          icon-variant="success"
-          label="会员会话保持与失效处理"
-          tag="可用"
-          @tap="goProfile"
-        />
-        <EzwRow icon="logout" icon-variant="success" label="退出登录" tag="可用" @tap="goProfile" />
-        <EzwRow icon="package" label="商品浏览" tag="开发中" disabled />
-        <EzwRow icon="cart" label="加购与结算" tag="开发中" disabled />
-        <EzwRow icon="receipt" label="订单与评价" tag="开发中" disabled />
+      <EzwNotice
+        icon="store"
+        title="首页暂未开放，敬请期待"
+        desc="商品域契约接入后开市；当前可先微信登录，建立会员会话。"
+        :action-text="loggedIn ? '查看我的会话' : '去我的登录'"
+        @action="goProfile"
+      />
+    </view>
+
+    <view class="ezw-card">
+      <text class="ezw-title grid-title">逛市集</text>
+      <view class="grid">
+        <EzwIconCell icon="user" variant="success" label="会员会话" tag="可用" @press="goProfile" />
+        <EzwIconCell icon="package" label="商品浏览" tag="开发中" disabled />
+        <EzwIconCell icon="cart" label="加购结算" tag="开发中" disabled />
+        <EzwIconCell icon="receipt" label="订单评价" tag="开发中" disabled />
       </view>
     </view>
 
-    <EzwButton :text="loggedIn ? '查看我的会话' : '去我的登录'" @tap="goProfile" />
     <text class="ezw-sub foot">EzShop 个人练手项目 · 演示环境</text>
   </view>
 </template>
@@ -76,16 +73,16 @@ function goProfile() {
 }
 .brand-tag {
   padding: 4rpx 16rpx;
-  border-radius: 999rpx;
+  border-radius: var(--ezw-pill);
   background: var(--ezw-accent-tint);
   color: var(--ezw-accent);
   font-size: 22rpx;
 }
-.card-sub {
-  margin-top: 8rpx;
+.grid-title {
+  margin-bottom: 24rpx;
 }
-.rows {
-  margin-top: 16rpx;
+.grid {
+  display: flex;
 }
 .foot {
   text-align: center;

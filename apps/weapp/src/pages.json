@@ -20,8 +20,8 @@
     }
   ],
   "tabBar": {
-    "color": "#5a6472",
-    "selectedColor": "#2b53c8",
+    "color": "#646a73",
+    "selectedColor": "#d4380d",
     "backgroundColor": "#ffffff",
     "borderStyle": "white",
     "list": [
@@ -49,6 +49,6 @@
     "navigationBarTextStyle": "black",
     "navigationBarTitleText": "EzShop",
     "navigationBarBackgroundColor": "#ffffff",
-    "backgroundColor": "#f5f6f8"
+    "backgroundColor": "#f4f5f6"
   }
 }

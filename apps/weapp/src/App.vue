@@ -8,23 +8,28 @@ onLaunch(() => {
 </script>
 
 <style>
-/* 顾客端表面令牌：浅色冷灰底 + 白卡 + 单一 indigo 强调；组件只引 --ezw-* */
+/* 顾客端表面令牌 v2：暖橙市集（淘宝语法自有翻译）；组件只引 --ezw-* */
 page {
-  --ezw-bg: #f5f6f8;
+  --ezw-bg: #f4f5f6;
   --ezw-surface: #ffffff;
-  --ezw-ink: #1f2430;
-  --ezw-ink-2: #5a6472;
-  --ezw-ink-3: #8a94a6;
-  --ezw-line: #e6e9ef;
-  --ezw-accent: #2b53c8;
-  --ezw-accent-press: #2346a8;
-  --ezw-accent-tint: #eef2fc;
+  --ezw-ink: #202226;
+  --ezw-ink-2: #646a73;
+  --ezw-ink-3: #9aa1a9;
+  --ezw-line: #ebecee;
+  --ezw-accent: #d4380d;
+  --ezw-accent-press: #b32e0a;
+  --ezw-accent-bright: #fa541c;
+  --ezw-accent-tint: #fff1e8;
+  --ezw-band-from: #d4380d;
+  --ezw-band-to: #b32e0a;
   --ezw-danger: #b42318;
   --ezw-danger-tint: #fdecea;
-  --ezw-success: #0e6b4d;
+  --ezw-success: #0b7a55;
+  --ezw-success-bright: #0e9f6e;
   --ezw-success-tint: #e5f4ef;
   --ezw-radius: 24rpx;
   --ezw-radius-sm: 16rpx;
+  --ezw-pill: 999rpx;
   background: var(--ezw-bg);
   color: var(--ezw-ink);
   font-size: 28rpx;
@@ -54,6 +59,13 @@ page {
   background: var(--ezw-surface);
   border-radius: var(--ezw-radius);
   padding: 32rpx;
+}
+
+.ezw-band {
+  background: linear-gradient(135deg, var(--ezw-band-from), var(--ezw-band-to));
+  border-radius: var(--ezw-radius);
+  padding: 40rpx 32rpx;
+  color: #ffffff;
 }
 
 .ezw-title {

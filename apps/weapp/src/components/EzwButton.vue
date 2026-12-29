@@ -10,13 +10,14 @@ const props = withDefaults(
   { type: 'primary', loading: false, loadingText: '处理中…', disabled: false },
 );
 
-const emit = defineEmits<{ tap: [] }>();
+// 事件名避开原生 tap：mp 端原生 tap 会冒泡穿过组件边界，与自定义同名事件叠加导致双触发
+const emit = defineEmits<{ press: [] }>();
 
 function onTap() {
   if (props.disabled || props.loading) {
     return;
   }
-  emit('tap');
+  emit('press');
 }
 </script>
 
@@ -25,7 +26,7 @@ function onTap() {
     class="ezw-btn"
     :class="[`is-${type}`, { 'is-loading': loading, 'is-disabled': disabled }]"
     :disabled="disabled || loading"
-    hover-class="ezw-btn-hover"
+    :hover-class="disabled || loading ? 'none' : 'ezw-btn-hover'"
     :hover-stay-time="120"
     @tap="onTap"
   >
@@ -41,7 +42,7 @@ function onTap() {
   width: 100%;
   height: 88rpx;
   border: none;
-  border-radius: var(--ezw-radius);
+  border-radius: var(--ezw-pill);
   font-size: 30rpx;
   font-weight: 600;
   line-height: 1;
