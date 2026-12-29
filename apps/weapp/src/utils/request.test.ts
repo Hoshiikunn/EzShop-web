@@ -50,10 +50,10 @@ describe('requestJson', () => {
   });
 
   it('业务码非 200 抛 ApiError 且 msg 直显', async () => {
-    stubUni(respond(200, { code: 106001, msg: '微信登录失败，请重试', data: null }));
+    stubUni(respond(200, { code: 201001, msg: '微信登录失败，请重试', data: null }));
     await expect(requestJson({ url: '/app/auth/login', method: 'POST' })).rejects.toMatchObject({
       name: 'ApiError',
-      code: 106001,
+      code: 201001,
       message: '微信登录失败，请重试',
     });
   });
@@ -119,7 +119,7 @@ describe('requestJson', () => {
 
   it('静默重登失败抛 401 且清会话', async () => {
     const { map, calls } = stubReloginSeq({
-      code: 106001,
+      code: 201001,
       msg: '微信登录失败，请重试',
       data: null,
     });

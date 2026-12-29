@@ -23,7 +23,7 @@ H5 调试：`npm run dev --workspace @ezshop/weapp`（5174 端口，`/app` 同�
 3. 体验版：工具栏「上传」→ mp 后台「版本管理」设为体验版 → 体验成员扫码。个人主体体验版不审核、不需要类目与支付资质。
 4. H5：`npm run dev --workspace @ezshop/weapp` 后开 http://localhost:5174 ，`/app` 同域代理到 13831，无跨域。
 5. H5 登录态预览：`http://localhost:5174/#/pages/profile/profile?demo=1`（仅 DEV + H5 生效的假会话，昵称「演示会员」自带标注，不请求后端；小程序端不含此入口）。H5 点真实登录会报凭证失败——`wx.login` 只在小程序环境可用，属预期。
-6. 登录失败排查：106001 多为后端 appid/secret 未配置或 code 过期；106002 会员被禁用；网络类中文文案见 `utils/request.ts`。
+6. 登录失败排查：201001 多为后端 appid/secret 未配置或 code 过期；201002 会员被禁用；网络类中文文案见 `utils/request.ts`。
 
 ## 约定
 
