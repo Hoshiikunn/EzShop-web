@@ -3,7 +3,12 @@ import { computed, onMounted, reactive, ref } from 'vue';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import { BrushCleaning, Eye, RefreshCw, Search, Trash2 } from '@lucide/vue';
 import { sysOssFileApi } from '@/api/sys-oss-file';
-import type { OssFilePageItem, OssFilePageQuery, OssFileStatus } from '@/types/api';
+import type {
+  OssFilePageItem,
+  OssFilePageQuery,
+  OssFileStatus,
+  OssUploaderType,
+} from '@/types/api';
 import { formatDateTime, formatFileSize } from '@/utils/format';
 import { usePermissionStore } from '@/stores/permissions';
 
@@ -80,6 +85,14 @@ function statusLabel(status?: OssFileStatus | null): string {
 
 function statusTagType(status?: OssFileStatus | null): 'success' | 'danger' | 'info' {
   return statusOptions.find((option) => option.value === status)?.tag ?? 'info';
+}
+
+function uploaderLabel(type?: OssUploaderType | null): string {
+  return type === 2 ? '会员' : '后台';
+}
+
+function uploaderTagType(type?: OssUploaderType | null): 'warning' | 'info' {
+  return type === 2 ? 'warning' : 'info';
 }
 
 function normalizeOptionalStatus(value: OssFileStatus | undefined): OssFileStatus | undefined {
@@ -411,7 +424,16 @@ onMounted(() => {
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="creatorName" label="上传人" min-width="110" show-overflow-tooltip />
+        <el-table-column label="上传人" min-width="150">
+          <template #default="{ row }">
+            <span class="uploader-cell is-center">
+              <span class="uploader-name">{{ row.creatorName || '-' }}</span>
+              <el-tag size="small" :type="uploaderTagType(row.uploaderType)" effect="light">
+                {{ uploaderLabel(row.uploaderType) }}
+              </el-tag>
+            </span>
+          </template>
+        </el-table-column>
         <el-table-column prop="createTime" label="上传时间" min-width="170">
           <template #default="{ row }">
             {{ formatDateTime(row.createTime) }}
@@ -494,7 +516,12 @@ onMounted(() => {
           </div>
           <div>
             <dt>上传人</dt>
-            <dd>{{ previewFile.creatorName || '-' }}</dd>
+            <dd class="uploader-cell">
+              <span class="uploader-name">{{ previewFile.creatorName || '-' }}</span>
+              <el-tag size="small" :type="uploaderTagType(previewFile.uploaderType)" effect="light">
+                {{ uploaderLabel(previewFile.uploaderType) }}
+              </el-tag>
+            </dd>
           </div>
           <div>
             <dt>上传时间</dt>
@@ -515,6 +542,23 @@ onMounted(() => {
 </template>
 
 <style scoped>
+.uploader-cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* 列表内容统一居中（issue #97）；flex 容器不吃 text-align，需显式 justify */
+.uploader-cell.is-center {
+  justify-content: center;
+}
+
+.uploader-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .oss-files-page {
   display: grid;
   gap: 18px;

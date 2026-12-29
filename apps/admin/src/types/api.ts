@@ -361,6 +361,9 @@ export type OssFileId = string;
 
 export type OssFileStatus = 1 | 2;
 
+/** 上传者身份：1 后台用户 / 2 前台会员（后端 #244） */
+export type OssUploaderType = 1 | 2;
+
 export interface OssFilePageQuery {
   current?: number;
   size?: number;
@@ -381,7 +384,10 @@ export interface OssFilePageItem {
   extension?: string;
   size?: number;
   status: OssFileStatus;
+  /** 按上传者身份活翻译：后台用户名 / 会员昵称，回退「已注销用户 / 已注销会员」 */
   creatorName?: string;
+  /** 缺省按后台用户展示 */
+  uploaderType?: OssUploaderType;
   createTime?: string;
 }
 

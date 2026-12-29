@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { flushPromises, mount } from '@vue/test-utils';
 import { createPinia, setActivePinia } from 'pinia';
-import ElementPlus, { ElDrawer, ElMessage, ElOption, ElSelect, ElTable } from 'element-plus';
+import ElementPlus, { ElDrawer, ElMessage, ElOption, ElSelect, ElTable, ElTag } from 'element-plus';
 import { usePermissionStore } from '@/stores/permissions';
 import type { OssFilePageItem, OssFileStatus } from '@/types/api';
 
@@ -46,6 +46,7 @@ const fileRecords: OssFilePageItem[] = [
     extension: 'png',
     size: 2048,
     status: 1,
+    uploaderType: 1,
     creatorName: '星井',
     createTime: '2026-12-15 10:00:00',
   },
@@ -60,6 +61,19 @@ const fileRecords: OssFilePageItem[] = [
     status: 2,
     creatorName: '星井',
     createTime: '2026-12-14 09:00:00',
+  },
+  {
+    id: '9003',
+    configKey: 'aliyun-main',
+    scene: 'MEMBER_AVATAR',
+    objectKey: 'app/member/avatar/9003.png',
+    mediaType: 'IMAGE',
+    extension: 'png',
+    size: 4096,
+    status: 1,
+    uploaderType: 2,
+    creatorName: '微信用户',
+    createTime: '2026-12-29 10:00:00',
   },
 ];
 
@@ -495,6 +509,37 @@ describe('OSS 文件记录页面', () => {
       await flushPromises();
 
       expect(vi.mocked(ElMessage.error)).toHaveBeenCalledWith('文件记录不存在');
+    });
+  });
+
+  describe('上传者身份', () => {
+    // Given 分页 VO 含 uploaderType（1 后台 / 2 会员，Hoshiikunn/EzShop#244）
+    // When 进入列表
+    // Then 身份标签按值渲染，缺省按后台
+    it('列表按 uploaderType 展示身份标签，缺省按后台', async () => {
+      const wrapper = await mountView();
+      await flushPromises();
+
+      const tags = wrapper.findAllComponents(ElTag).map((tag) => tag.text());
+      expect(tags.filter((text) => text === '会员')).toHaveLength(1);
+      expect(tags.filter((text) => text === '后台')).toHaveLength(2);
+      expect(wrapper.findComponent(ElTable).text()).toContain('微信用户');
+    });
+
+    // Given 会员上传的记录
+    // When 打开预览抽屉
+    // Then 展示会员身份标签与会员昵称
+    it('预览抽屉展示会员身份与昵称', async () => {
+      const wrapper = await mountView();
+      await flushPromises();
+
+      await previewButtonsOf(wrapper)[2]?.trigger('click');
+      await flushPromises();
+
+      const drawer = wrapper.findComponent(ElDrawer);
+      expect(drawer.exists()).toBe(true);
+      expect(drawer.text()).toContain('微信用户');
+      expect(drawer.text()).toContain('会员');
     });
   });
 });
