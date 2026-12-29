@@ -28,5 +28,5 @@ H5 调试：`npm run dev --workspace @ezshop/weapp`（5174 端口，`/app` 同�
 ## 约定
 
 - 契约镜像 admin：`Result{code,msg,data}` 解包、业务 msg 直显、雪花 ID 走 json-bigint 保字符串、时间串 GMT+8 显式换算。
-- 会话存 `ezshop.weapp.session`（token/expiresAt/memberId/nickname），401 清会话。
+- 会话存 `ezshop.weapp.session`（token/expiresAt/memberId/nickname），storage 为唯一事实源；401 与启动过期走静默重登（并发只登一次、原请求重试一次），重登失败才清会话回 guest。
 - 小程序 AppID 见 `src/manifest.json`；`urlCheck: false` 仅开发期直连本地后端。

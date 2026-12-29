@@ -1,27 +1,22 @@
 import { defineStore } from 'pinia';
 import { memberApi } from '@/api/member';
+import { silentRelogin } from '@/utils/request';
 import { tokenStorage, type StoredSession } from '@/utils/token-storage';
 import { parseGmt8 } from '@/utils/time';
-
-function wxLoginCode(): Promise<string> {
-  return new Promise((resolve, reject) => {
-    uni.login({
-      provider: 'weixin',
-      success: (res) =>
-        res.code ? resolve(res.code) : reject(new Error('微信登录凭证获取失败，请重试')),
-      fail: () => reject(new Error('微信登录凭证获取失败，请重试')),
-    });
-  });
-}
+import { wxLoginCode } from '@/utils/wx-login';
 
 export const useMemberStore = defineStore('member', {
   state: () => ({
-    session: tokenStorage.get() as StoredSession | null,
     loggingIn: false,
     loginError: '',
   }),
   getters: {
-    isAuthenticated: (state) => Boolean(state.session && state.session.expiresAt > Date.now()),
+    // 会话以 storage 为唯一事实源：401 静默重登换令牌后无需同步 state
+    session: () => tokenStorage.get(),
+    isAuthenticated: () => {
+      const session = tokenStorage.get();
+      return Boolean(session && session.expiresAt > Date.now());
+    },
   },
   actions: {
     async login() {
@@ -47,7 +42,6 @@ export const useMemberStore = defineStore('member', {
           nickname: vo.nickname,
         };
         tokenStorage.set(session);
-        this.session = session;
       } catch (error) {
         this.loginError = error instanceof Error ? error.message : '登录失败，请重试';
         throw error;
@@ -64,13 +58,15 @@ export const useMemberStore = defineStore('member', {
     },
     clear() {
       tokenStorage.clear();
-      this.session = null;
       this.loginError = '';
     },
-    clearExpired() {
-      if (this.session && this.session.expiresAt <= Date.now()) {
-        this.clear();
+    /** 启动/回页时：会话过期则静默重登，失败才回 guest；从未登录不打扰 */
+    async refreshSession() {
+      const session = tokenStorage.get();
+      if (!session || session.expiresAt > Date.now()) {
+        return;
       }
+      await silentRelogin();
     },
     /** 仅 DEV + H5 预览登录态用的假会话，昵称自带「演示」标注，不请求后端 */
     seedDemo() {
@@ -81,7 +77,6 @@ export const useMemberStore = defineStore('member', {
         nickname: '演示会员',
       };
       tokenStorage.set(session);
-      this.session = session;
     },
   },
 });

@@ -12,7 +12,7 @@ const loggedIn = computed(() => member.isAuthenticated);
 const expiresText = computed(() => (member.session ? formatGmt8(member.session.expiresAt) : ''));
 
 onShow(() => {
-  member.clearExpired();
+  void member.refreshSession();
 });
 
 onLoad((options) => {

@@ -3,7 +3,7 @@ import { onLaunch } from '@dcloudio/uni-app';
 import { useMemberStore } from '@/stores/member';
 
 onLaunch(() => {
-  useMemberStore().clearExpired();
+  void useMemberStore().refreshSession();
 });
 </script>
 
