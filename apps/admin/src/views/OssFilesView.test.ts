@@ -282,7 +282,7 @@ describe('OSS 文件记录页面', () => {
       expect(batchDeleteMock).not.toHaveBeenCalled();
     });
 
-    // Given 后端返回部分文件不存在（105009）
+    // Given 后端返回部分文件不存在（301007）
     // When 确认删除
     // Then 展示后端错误信息
     it('删除失败展示后端错误信息', async () => {

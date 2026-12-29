@@ -96,7 +96,7 @@ describe('useMemberStore', () => {
   });
 
   it('refreshSession 重登失败回 guest', async () => {
-    stubUni('CODE-2', { code: 106001, msg: '微信登录失败，请重试', data: null });
+    stubUni('CODE-2', { code: 201001, msg: '微信登录失败，请重试', data: null });
     tokenStorage.set({ token: 'old', expiresAt: Date.now() - 1000, memberId: '1', nickname: 'n' });
     const store = useMemberStore();
     await store.refreshSession();
