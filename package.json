@@ -10,8 +10,11 @@
   "scripts": {
     "dev:admin": "npm run dev --workspace @ezshop/admin",
     "build:admin": "npm run build --workspace @ezshop/admin",
-    "test": "npm run test --workspace @ezshop/admin",
+    "test": "npm run test --workspaces --if-present",
     "lint": "npm run lint --workspace @ezshop/admin",
+    "dev:weapp": "npm run dev:mp-weixin --workspace @ezshop/weapp",
+    "build:weapp": "npm run build:mp-weixin --workspace @ezshop/weapp",
+    "lint:weapp": "npm run lint --workspace @ezshop/weapp",
     "format": "prettier --write \"**/*.{cjs,css,html,js,json,md,ts,vue}\"",
     "format:check": "prettier --check \"**/*.{cjs,css,html,js,json,md,ts,vue}\""
   },
