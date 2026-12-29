@@ -10,7 +10,7 @@ const member = useMemberStore();
 const loggedIn = computed(() => member.isAuthenticated);
 
 onShow(() => {
-  member.clearExpired();
+  void member.refreshSession();
 });
 
 onLoad((options) => {

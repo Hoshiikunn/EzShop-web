@@ -4,14 +4,12 @@ import { tokenStorage } from '@/utils/token-storage';
 
 function stubUni(loginCode: string | null, loginBody: unknown) {
   const map = new Map<string, string>();
+  const calls = { login: 0 };
   vi.stubGlobal('uni', {
     login: (options: UniApp.LoginOptions) => {
+      calls.login += 1;
       if (loginCode) {
-        options.success?.({
-          code: loginCode,
-          errMsg: 'login:ok',
-          authResult: {},
-        } as UniApp.LoginRes);
+        options.success?.({ code: loginCode, errMsg: 'login:ok' } as UniApp.LoginRes);
       } else {
         options.fail?.({ errMsg: 'login:fail' });
       }
@@ -32,7 +30,7 @@ function stubUni(loginCode: string | null, loginBody: unknown) {
     setStorageSync: (key: string, value: string) => map.set(key, value),
     removeStorageSync: (key: string) => map.delete(key),
   });
-  return map;
+  return { map, calls };
 }
 
 const loginVO = {
@@ -73,12 +71,37 @@ describe('useMemberStore', () => {
     expect(tokenStorage.get()).toBeNull();
   });
 
-  it('clearExpired 清理过期会话', () => {
-    stubUni('CODE-1', { code: 200, msg: '登录成功', data: loginVO });
+  it('refreshSession 过期静默重登换新令牌', async () => {
+    const { calls } = stubUni('CODE-2', {
+      code: 200,
+      msg: '登录成功',
+      data: { ...loginVO, token: 't-2' },
+    });
     tokenStorage.set({ token: 'old', expiresAt: Date.now() - 1000, memberId: '1', nickname: 'n' });
     const store = useMemberStore();
-    store.clearExpired();
+    await store.refreshSession();
+    expect(calls.login).toBe(1);
+    expect(store.session?.token).toBe('t-2');
+    expect(store.isAuthenticated).toBe(true);
+  });
+
+  it('refreshSession 有效会话与从未登录都不触发重登', async () => {
+    const { calls } = stubUni('CODE-2', { code: 200, msg: '登录成功', data: loginVO });
+    const store = useMemberStore();
+    await store.refreshSession();
+    expect(calls.login).toBe(0);
+    tokenStorage.set({ token: 'ok', expiresAt: Date.now() + 60000, memberId: '1', nickname: 'n' });
+    await store.refreshSession();
+    expect(calls.login).toBe(0);
+  });
+
+  it('refreshSession 重登失败回 guest', async () => {
+    stubUni('CODE-2', { code: 106001, msg: '微信登录失败，请重试', data: null });
+    tokenStorage.set({ token: 'old', expiresAt: Date.now() - 1000, memberId: '1', nickname: 'n' });
+    const store = useMemberStore();
+    await store.refreshSession();
     expect(store.session).toBeNull();
+    expect(store.isAuthenticated).toBe(false);
   });
 
   it('seedDemo 落演示会话且昵称自带标注', () => {
@@ -88,5 +111,22 @@ describe('useMemberStore', () => {
     expect(store.isAuthenticated).toBe(true);
     expect(store.session?.nickname).toBe('演示会员');
     expect(tokenStorage.get()?.token).toBe('demo-token');
+  });
+
+  it('会话 getter 随 storage 外部写入失效更新（防 computed 缓存回归）', () => {
+    stubUni('CODE-1', { code: 200, msg: '登录成功', data: loginVO });
+    const store = useMemberStore();
+    expect(store.session).toBeNull();
+    tokenStorage.set({
+      token: 'ext',
+      expiresAt: Date.now() + 60000,
+      memberId: '7',
+      nickname: '外部',
+    });
+    expect(store.session?.token).toBe('ext');
+    expect(store.isAuthenticated).toBe(true);
+    tokenStorage.clear();
+    expect(store.session).toBeNull();
+    expect(store.isAuthenticated).toBe(false);
   });
 });
