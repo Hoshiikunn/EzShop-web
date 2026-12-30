@@ -1,19 +1,22 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { computed, getCurrentInstance, nextTick, ref } from 'vue';
 import { onLoad, onShow } from '@dcloudio/uni-app';
 import EzwButton from '@/components/EzwButton.vue';
 import EzwIconCell from '@/components/EzwIconCell.vue';
 import EzwRow from '@/components/EzwRow.vue';
 import { memberApi } from '@/api/member';
 import { useMemberStore } from '@/stores/member';
+import { prepareAvatarUpload } from '@/utils/avatar-image';
 import { validateNickname } from '@/utils/nickname';
 import { formatGmt8 } from '@/utils/time';
 
 const member = useMemberStore();
+const instance = getCurrentInstance();
 const loggedIn = computed(() => member.isAuthenticated);
 const expiresText = computed(() => (member.session ? formatGmt8(member.session.expiresAt) : ''));
 
 const actionBusy = ref(false);
+const canvasPx = ref(300);
 const displayNickname = computed(() => member.profile?.nickname ?? member.session?.nickname ?? '');
 
 onShow(async () => {
@@ -110,12 +113,29 @@ async function changeAvatar() {
 
   actionBusy.value = true;
   try {
-    await memberApi.changeAvatar(file.path);
+    const prepared = await prepareAvatarUpload(file.path, {
+      canvasId: 'avatar-canvas',
+      instance: instance?.proxy,
+      resizeCanvas: async (px) => {
+        canvasPx.value = px;
+        await nextTick();
+      },
+    });
+    if (!prepared) {
+      return;
+    }
+    await memberApi.changeAvatar(prepared);
     await loadProfile();
   } catch (error) {
     toast(error instanceof Error ? error.message : '头像更换失败');
   } finally {
     actionBusy.value = false;
+  }
+}
+
+function onAvatarTap() {
+  if (loggedIn.value) {
+    void changeAvatar();
   }
 }
 
@@ -160,7 +180,7 @@ async function onLogout() {
   <view class="ezw-page">
     <view class="ezw-band">
       <view class="member-head">
-        <view class="member-avatar">
+        <view class="member-avatar" :class="{ 'is-tappable': loggedIn }" @tap="onAvatarTap">
           <image
             v-if="loggedIn && member.profile?.avatarKey"
             class="member-avatar-img"
@@ -173,6 +193,13 @@ async function onLogout() {
             src="/static/icons/user-paper.png"
             mode="aspectFit"
           />
+          <view v-if="loggedIn" class="avatar-badge">
+            <image
+              class="avatar-badge-icon"
+              src="/static/icons/camera-paper.png"
+              mode="aspectFit"
+            />
+          </view>
         </view>
         <view class="member-meta">
           <text class="member-name">{{ loggedIn ? displayNickname : '未登录' }}</text>
@@ -216,13 +243,18 @@ async function onLogout() {
 
       <view class="ezw-card">
         <EzwRow icon="user" label="修改昵称" @press="editNickname" />
-        <EzwRow icon="image" label="更换头像" @press="changeAvatar" />
         <EzwRow icon="map-pin" label="收货地址" tag="开发中" disabled />
         <EzwRow icon="settings" label="设置" tag="开发中" disabled />
       </view>
 
       <EzwButton type="danger" text="退出登录" @press="onLogout" />
     </template>
+
+    <canvas
+      canvas-id="avatar-canvas"
+      class="avatar-canvas"
+      :style="{ width: canvasPx + 'px', height: canvasPx + 'px' }"
+    />
   </view>
 </template>
 
@@ -250,6 +282,33 @@ async function onLogout() {
   width: 100%;
   height: 100%;
   border-radius: 50%;
+}
+.member-avatar {
+  position: relative;
+}
+.is-tappable {
+  cursor: pointer;
+}
+.avatar-badge {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36rpx;
+  height: 36rpx;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.55);
+}
+.avatar-badge-icon {
+  width: 20rpx;
+  height: 20rpx;
+}
+.avatar-canvas {
+  position: fixed;
+  left: -9999px;
+  top: 0;
 }
 .member-meta {
   display: flex;
