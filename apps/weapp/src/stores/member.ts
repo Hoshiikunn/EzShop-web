@@ -2,6 +2,7 @@ import { defineStore } from 'pinia';
 import { memberApi } from '@/api/member';
 import { silentRelogin } from '@/utils/request';
 import { tokenStorage, type StoredSession } from '@/utils/token-storage';
+import type { AppMemberProfileVO } from '@/types/api';
 import { parseGmt8 } from '@/utils/time';
 import { wxLoginCode } from '@/utils/wx-login';
 
@@ -9,6 +10,7 @@ export const useMemberStore = defineStore('member', {
   state: () => ({
     loggingIn: false,
     loginError: '',
+    profile: null as AppMemberProfileVO | null,
   }),
   getters: {
     // 会话以 storage 为唯一事实源：401 静默重登换令牌后无需同步 state
@@ -42,6 +44,11 @@ export const useMemberStore = defineStore('member', {
           nickname: vo.nickname,
         };
         tokenStorage.set(session);
+        try {
+          await this.loadProfile();
+        } catch {
+          // 资料拉取失败不阻断登录，回页 onShow 重试并提示
+        }
       } catch (error) {
         this.loginError = error instanceof Error ? error.message : '登录失败，请重试';
         throw error;
@@ -54,11 +61,21 @@ export const useMemberStore = defineStore('member', {
         await memberApi.logout();
       } finally {
         this.clear();
+        this.profile = null;
       }
     },
     clear() {
       tokenStorage.clear();
       this.loginError = '';
+      this.profile = null;
+    },
+    /** 拉取会员资料；guest 态清空，防跨会话头像/昵称残留 */
+    async loadProfile() {
+      if (!this.isAuthenticated) {
+        this.profile = null;
+        return;
+      }
+      this.profile = await memberApi.profile();
     },
     /** 改昵称成功后同步会话昵称，保持头部带与资料一致 */
     syncNickname(nickname: string) {

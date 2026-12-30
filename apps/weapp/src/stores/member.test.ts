@@ -18,7 +18,9 @@ function stubUni(loginCode: string | null, loginBody: unknown) {
       const body =
         options.url === '/app/auth/login'
           ? loginBody
-          : { code: 200, msg: '已退出登录', data: null };
+          : options.url === '/app/profile'
+            ? { code: 200, msg: 'ok', data: profileVO }
+            : { code: 200, msg: '已退出登录', data: null };
       options.success?.({
         statusCode: 200,
         data: JSON.stringify(body),
@@ -38,6 +40,12 @@ const loginVO = {
   expiresAt: '2099-01-01 08:00:00',
   memberId: '9007199254740993',
   nickname: '微信用户',
+};
+
+const profileVO = {
+  memberId: '7',
+  nickname: '资料昵称',
+  avatarKey: 'https://oss.example.com/a.png',
 };
 
 describe('useMemberStore', () => {
@@ -142,5 +150,41 @@ describe('useMemberStore', () => {
     store.syncNickname('新昵称');
     expect(store.session?.nickname).toBe('新昵称');
     expect(store.session?.token).toBe('t-1');
+  });
+
+  it('loadProfile guest 态清空资料', async () => {
+    stubUni('CODE-1', { code: 200, msg: '登录成功', data: loginVO });
+    const store = useMemberStore();
+    await store.loadProfile();
+    expect(store.profile).toBeNull();
+  });
+
+  it('loadProfile 登录态拉取资料', async () => {
+    stubUni('CODE-1', { code: 200, msg: '登录成功', data: loginVO });
+    const store = useMemberStore();
+    tokenStorage.set({
+      token: 't-1',
+      expiresAt: Date.now() + 60000,
+      memberId: '7',
+      nickname: '旧',
+    });
+    await store.loadProfile();
+    expect(store.profile?.avatarKey).toBe('https://oss.example.com/a.png');
+  });
+
+  it('login 成功刷新资料防串显', async () => {
+    stubUni('CODE-1', { code: 200, msg: '登录成功', data: loginVO });
+    const store = useMemberStore();
+    await store.login();
+    expect(store.profile?.nickname).toBe('资料昵称');
+  });
+
+  it('logout 清空资料防头像残留', async () => {
+    stubUni('CODE-1', { code: 200, msg: '登录成功', data: loginVO });
+    const store = useMemberStore();
+    await store.login();
+    expect(store.profile).not.toBeNull();
+    await store.logout();
+    expect(store.profile).toBeNull();
   });
 });
