@@ -169,7 +169,7 @@ describe('requestJson', () => {
     });
     tokenStorage.set({ token: 't-1', expiresAt: Date.now() + 60000, memberId: '1', nickname: 'n' });
     const result = await uploadFileJson<{ objectKey: string }>({
-      url: '/app/member/profile/avatar',
+      url: '/app/profile/avatar',
       filePath: '/tmp/1.png',
     });
     expect(result.objectKey).toBe('app/member/avatar/1.png');
@@ -182,7 +182,7 @@ describe('requestJson', () => {
     const { calls } = stubUploadSeq();
     tokenStorage.set({ token: 'old', expiresAt: Date.now() + 60000, memberId: '1', nickname: 'n' });
     const result = await uploadFileJson<{ objectKey: string }>({
-      url: '/app/member/profile/avatar',
+      url: '/app/profile/avatar',
       filePath: '/tmp/1.png',
     });
     expect(result.objectKey).toBe('app/member/avatar/2.png');
@@ -194,7 +194,7 @@ describe('requestJson', () => {
     uploadStore.clear();
     stubUploadSeq({ code: 201003, msg: '会员不存在', data: null });
     await expect(
-      uploadFileJson({ url: '/app/member/profile/avatar', filePath: '/tmp/1.png' }),
+      uploadFileJson({ url: '/app/profile/avatar', filePath: '/tmp/1.png' }),
     ).rejects.toMatchObject({ code: 201003, message: '会员不存在' });
   });
 
@@ -209,7 +209,7 @@ describe('requestJson', () => {
       login: (options: UniApp.LoginOptions) => options.fail?.({ errMsg: 'login:fail' }),
     });
     await expect(
-      uploadFileJson({ url: '/app/member/profile/avatar', filePath: '/tmp/1.png' }),
+      uploadFileJson({ url: '/app/profile/avatar', filePath: '/tmp/1.png' }),
     ).rejects.toMatchObject({ message: '网络连接失败，请检查网络后重试' });
   });
 });
