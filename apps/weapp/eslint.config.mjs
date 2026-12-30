@@ -20,6 +20,7 @@ export default tseslint.config(
         plus: 'readonly',
         getApp: 'readonly',
         getCurrentPages: 'readonly',
+        __APP_VERSION__: 'readonly',
       },
       parserOptions: {
         parser: tseslint.parser,
