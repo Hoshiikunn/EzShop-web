@@ -1,5 +1,5 @@
-import { requestJson } from '@/utils/request';
-import type { AppLoginVO } from '@/types/api';
+import { requestJson, uploadFileJson } from '@/utils/request';
+import type { AppLoginVO, AppMemberProfileVO, OssUploadResult } from '@/types/api';
 
 export const memberApi = {
   login(code: string): Promise<AppLoginVO> {
@@ -12,5 +12,18 @@ export const memberApi = {
   },
   logout(): Promise<null> {
     return requestJson<null>({ url: '/app/auth/logout', method: 'POST' });
+  },
+  profile(): Promise<AppMemberProfileVO> {
+    return requestJson<AppMemberProfileVO>({ url: '/app/member/profile' });
+  },
+  changeNickname(newNickname: string): Promise<null> {
+    return requestJson<null>({
+      url: '/app/member/profile/nickname',
+      method: 'PUT',
+      data: { newNickname },
+    });
+  },
+  changeAvatar(filePath: string): Promise<OssUploadResult> {
+    return uploadFileJson<OssUploadResult>({ url: '/app/member/profile/avatar', filePath });
   },
 };

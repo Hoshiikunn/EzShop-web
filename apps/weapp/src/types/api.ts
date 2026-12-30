@@ -16,3 +16,19 @@ export interface AppLoginVO {
   memberId: MemberId;
   nickname: string;
 }
+
+export interface AppMemberProfileVO {
+  memberId: MemberId;
+  nickname: string;
+  /** 头像现签 URL；签名失败后端降级 null，前端回退默认占位 */
+  avatarKey: string | null;
+}
+
+export interface AppMemberNicknamePayload {
+  newNickname: string;
+}
+
+export interface OssUploadResult {
+  objectKey: string;
+  url: string;
+}
