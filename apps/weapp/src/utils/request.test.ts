@@ -1,4 +1,4 @@
-import { ApiError, requestJson } from '@/utils/request';
+import { ApiError, requestJson, uploadFileJson } from '@/utils/request';
 import { tokenStorage } from '@/utils/token-storage';
 
 function stubUni(
@@ -144,7 +144,140 @@ describe('requestJson', () => {
     ).rejects.toMatchObject({ code: 401 });
     expect(calls.login).toBe(0);
   });
+
+  it('uploadFileJson 解包 Result 且带 Bearer 与 file 字段', async () => {
+    uploadStore.clear();
+    let header: Record<string, string> = {};
+    let name: string | undefined = '';
+    vi.stubGlobal('uni', {
+      uploadFile: (options: UniApp.UploadFileOption) => {
+        header = options.header as Record<string, string>;
+        name = options.name;
+        options.success?.({
+          statusCode: 200,
+          data: JSON.stringify({
+            code: 200,
+            msg: '头像更改成功',
+            data: { objectKey: 'app/member/avatar/1.png', url: 'https://oss.example.com/1.png' },
+          }),
+        } as UniApp.UploadFileSuccessCallbackResult);
+      },
+      getStorageSync: (key: string) => uniStorageGet(key),
+      setStorageSync: (key: string, value: string) => uniStorageSet(key, value),
+      removeStorageSync: (key: string) => uniStorageRemove(key),
+      login: (options: UniApp.LoginOptions) => options.fail?.({ errMsg: 'login:fail' }),
+    });
+    tokenStorage.set({ token: 't-1', expiresAt: Date.now() + 60000, memberId: '1', nickname: 'n' });
+    const result = await uploadFileJson<{ objectKey: string }>({
+      url: '/app/member/profile/avatar',
+      filePath: '/tmp/1.png',
+    });
+    expect(result.objectKey).toBe('app/member/avatar/1.png');
+    expect(header.Authorization).toBe('Bearer t-1');
+    expect(name).toBe('file');
+  });
+
+  it('upload 401 静默重登后重试一次', async () => {
+    uploadStore.clear();
+    const { calls } = stubUploadSeq();
+    tokenStorage.set({ token: 'old', expiresAt: Date.now() + 60000, memberId: '1', nickname: 'n' });
+    const result = await uploadFileJson<{ objectKey: string }>({
+      url: '/app/member/profile/avatar',
+      filePath: '/tmp/1.png',
+    });
+    expect(result.objectKey).toBe('app/member/avatar/2.png');
+    expect(calls.login).toBe(1);
+    expect(calls.upload).toBe(2);
+  });
+
+  it('upload 业务码非 200 直显 msg', async () => {
+    uploadStore.clear();
+    stubUploadSeq({ code: 201003, msg: '会员不存在', data: null });
+    await expect(
+      uploadFileJson({ url: '/app/member/profile/avatar', filePath: '/tmp/1.png' }),
+    ).rejects.toMatchObject({ code: 201003, message: '会员不存在' });
+  });
+
+  it('upload 网络失败给中文文案', async () => {
+    uploadStore.clear();
+    vi.stubGlobal('uni', {
+      uploadFile: (options: UniApp.UploadFileOption) =>
+        options.fail?.({ errMsg: 'uploadFile:fail' }),
+      getStorageSync: () => '',
+      setStorageSync: () => undefined,
+      removeStorageSync: () => undefined,
+      login: (options: UniApp.LoginOptions) => options.fail?.({ errMsg: 'login:fail' }),
+    });
+    await expect(
+      uploadFileJson({ url: '/app/member/profile/avatar', filePath: '/tmp/1.png' }),
+    ).rejects.toMatchObject({ message: '网络连接失败，请检查网络后重试' });
+  });
 });
+
+const uploadStore = new Map<string, string>();
+function uniStorageGet(key: string) {
+  return uploadStore.get(key) ?? '';
+}
+function uniStorageSet(key: string, value: string) {
+  uploadStore.set(key, value);
+}
+function uniStorageRemove(key: string) {
+  uploadStore.delete(key);
+}
+
+/** 上传旧令牌 401、新令牌 200；登录接口回新会话 */
+function stubUploadSeq(loginBody?: unknown) {
+  const calls = { login: 0, upload: 0 };
+  vi.stubGlobal('uni', {
+    login: (options: UniApp.LoginOptions) => {
+      calls.login += 1;
+      options.success?.({ code: 'CODE-U', errMsg: 'login:ok' } as UniApp.LoginRes);
+    },
+    request: (options: UniApp.RequestOptions) => {
+      options.success?.({
+        statusCode: 200,
+        data: JSON.stringify(
+          loginBody ?? {
+            code: 200,
+            msg: '登录成功',
+            data: {
+              token: 't-new',
+              expiresAt: '2099-01-01 08:00:00',
+              memberId: '1',
+              nickname: '微信用户',
+            },
+          },
+        ),
+        header: {},
+        cookies: [],
+      } as UniApp.RequestSuccessCallbackResult);
+    },
+    uploadFile: (options: UniApp.UploadFileOption) => {
+      calls.upload += 1;
+      const auth = String((options.header as Record<string, string>)?.Authorization ?? '');
+      const statusCode = auth.includes('old') ? 401 : 200;
+      options.success?.({
+        statusCode,
+        data: JSON.stringify(
+          statusCode === 401
+            ? { code: 401, msg: '登录信息已失效', data: null }
+            : (loginBody ?? {
+                code: 200,
+                msg: '头像更改成功',
+                data: {
+                  objectKey: 'app/member/avatar/2.png',
+                  url: 'https://oss.example.com/2.png',
+                },
+              }),
+        ),
+      } as UniApp.UploadFileSuccessCallbackResult);
+    },
+    getStorageSync: (key: string) => uniStorageGet(key),
+    setStorageSync: (key: string, value: string) => uniStorageSet(key, value),
+    removeStorageSync: (key: string) => uniStorageRemove(key),
+  });
+  return { calls };
+}
 
 /** 业务请求首次 401、重试 200；登录接口按 loginBody 回 */
 function stubReloginSeq(loginBody: unknown) {

@@ -129,4 +129,18 @@ describe('useMemberStore', () => {
     expect(store.session).toBeNull();
     expect(store.isAuthenticated).toBe(false);
   });
+
+  it('syncNickname 同步会话昵称且不动令牌', () => {
+    stubUni('CODE-1', { code: 200, msg: '登录成功', data: loginVO });
+    const store = useMemberStore();
+    tokenStorage.set({
+      token: 't-1',
+      expiresAt: Date.now() + 60000,
+      memberId: '7',
+      nickname: '旧',
+    });
+    store.syncNickname('新昵称');
+    expect(store.session?.nickname).toBe('新昵称');
+    expect(store.session?.token).toBe('t-1');
+  });
 });

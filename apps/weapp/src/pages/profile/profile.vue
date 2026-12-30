@@ -1,19 +1,131 @@
 <script setup lang="ts">
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import { onLoad, onShow } from '@dcloudio/uni-app';
 import EzwButton from '@/components/EzwButton.vue';
 import EzwIconCell from '@/components/EzwIconCell.vue';
 import EzwRow from '@/components/EzwRow.vue';
+import { memberApi } from '@/api/member';
 import { useMemberStore } from '@/stores/member';
+import type { AppMemberProfileVO } from '@/types/api';
 import { formatGmt8 } from '@/utils/time';
 
 const member = useMemberStore();
 const loggedIn = computed(() => member.isAuthenticated);
 const expiresText = computed(() => (member.session ? formatGmt8(member.session.expiresAt) : ''));
 
-onShow(() => {
-  void member.refreshSession();
+const profile = ref<AppMemberProfileVO | null>(null);
+const actionBusy = ref(false);
+const displayNickname = computed(() => profile.value?.nickname ?? member.session?.nickname ?? '');
+
+onShow(async () => {
+  await member.refreshSession();
+  await loadProfile();
 });
+
+async function loadProfile() {
+  if (!member.isAuthenticated) {
+    profile.value = null;
+    return;
+  }
+  try {
+    profile.value = await memberApi.profile();
+  } catch (error) {
+    uni.showToast({
+      title: error instanceof Error ? error.message : '资料加载失败',
+      icon: 'none',
+    });
+  }
+}
+
+function toast(title: string) {
+  uni.showToast({ title, icon: 'none' });
+}
+
+async function editNickname() {
+  if (actionBusy.value || !member.isAuthenticated) {
+    return;
+  }
+  const current = displayNickname.value;
+  const answered = await new Promise<{ confirm: boolean; content?: string }>((resolve) => {
+    uni.showModal({
+      title: '修改昵称',
+      editable: true,
+      placeholderText: '请输入新昵称',
+      content: current,
+      success: (res) => resolve({ confirm: Boolean(res.confirm), content: res.content }),
+      fail: () => resolve({ confirm: false }),
+    });
+  });
+  if (!answered.confirm) {
+    return;
+  }
+
+  const next = (answered.content ?? '').trim();
+  if (!next) {
+    toast('新昵称为必填项');
+    return;
+  }
+  if (next.length > 50) {
+    toast('昵称不能超过 50 字');
+    return;
+  }
+  if (next === current) {
+    toast('昵称未变化');
+    return;
+  }
+
+  actionBusy.value = true;
+  try {
+    await memberApi.changeNickname(next);
+    member.syncNickname(next);
+    await loadProfile();
+  } catch (error) {
+    toast(error instanceof Error ? error.message : '昵称修改失败');
+  } finally {
+    actionBusy.value = false;
+  }
+}
+
+async function changeAvatar() {
+  if (actionBusy.value || !member.isAuthenticated) {
+    return;
+  }
+  const chosen = await new Promise<UniApp.ChooseImageSuccessCallbackResult | null>((resolve) => {
+    uni.chooseImage({
+      count: 1,
+      sizeType: ['compressed'],
+      sourceType: ['album', 'camera'],
+      success: resolve,
+      fail: () => resolve(null),
+    });
+  });
+  const tempFiles = chosen?.tempFiles;
+  // uni 类型声明为联合且成员缺 path，按运行时结构窄化
+  const file = (Array.isArray(tempFiles) ? tempFiles[0] : tempFiles) as
+    { path?: string; size?: number } | undefined;
+  if (!file || !file.path) {
+    return;
+  }
+  if ((file.size ?? 0) > 2 * 1024 * 1024) {
+    toast('头像不能超过 2MB');
+    return;
+  }
+  const extension = (file.path.split('.').pop() ?? '').toLowerCase();
+  if (!['jpg', 'jpeg', 'png'].includes(extension)) {
+    toast('头像仅支持 jpg/jpeg/png');
+    return;
+  }
+
+  actionBusy.value = true;
+  try {
+    await memberApi.changeAvatar(file.path);
+    await loadProfile();
+  } catch (error) {
+    toast(error instanceof Error ? error.message : '头像更换失败');
+  } finally {
+    actionBusy.value = false;
+  }
+}
 
 onLoad((options) => {
   // #ifdef H5
@@ -57,10 +169,21 @@ async function onLogout() {
     <view class="ezw-band">
       <view class="member-head">
         <view class="member-avatar">
-          <image class="member-avatar-icon" src="/static/icons/user-paper.png" mode="aspectFit" />
+          <image
+            v-if="profile?.avatarKey"
+            class="member-avatar-img"
+            :src="profile.avatarKey"
+            mode="aspectFill"
+          />
+          <image
+            v-else
+            class="member-avatar-icon"
+            src="/static/icons/user-paper.png"
+            mode="aspectFit"
+          />
         </view>
         <view class="member-meta">
-          <text class="member-name">{{ loggedIn ? member.session?.nickname : '未登录' }}</text>
+          <text class="member-name">{{ loggedIn ? displayNickname : '未登录' }}</text>
           <text class="member-sub">
             {{ loggedIn ? `会员 ID ${member.session?.memberId}` : '微信一键登录，建立会员会话' }}
           </text>
@@ -100,6 +223,8 @@ async function onLogout() {
       </view>
 
       <view class="ezw-card">
+        <EzwRow icon="user" label="修改昵称" @press="editNickname" />
+        <EzwRow icon="image" label="更换头像" @press="changeAvatar" />
         <EzwRow icon="map-pin" label="收货地址" tag="开发中" disabled />
         <EzwRow icon="settings" label="设置" tag="开发中" disabled />
       </view>
@@ -128,6 +253,11 @@ async function onLogout() {
 .member-avatar-icon {
   width: 52rpx;
   height: 52rpx;
+}
+.member-avatar-img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
 }
 .member-meta {
   display: flex;

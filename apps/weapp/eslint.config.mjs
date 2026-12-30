@@ -17,6 +17,7 @@ export default tseslint.config(
         ...globals.browser,
         uni: 'readonly',
         wx: 'readonly',
+        UniApp: 'readonly',
         plus: 'readonly',
         getApp: 'readonly',
         getCurrentPages: 'readonly',

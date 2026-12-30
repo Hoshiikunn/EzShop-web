@@ -25,7 +25,7 @@ export class ApiError extends Error {
 
 export interface RequestOptions {
   url: string;
-  method?: 'GET' | 'POST';
+  method?: 'GET' | 'POST' | 'PUT';
   data?: unknown;
   timeout?: number;
   /** 登录接口自身跳过 401 静默重登，避免递归 */
@@ -133,4 +133,70 @@ export async function silentRelogin(): Promise<boolean> {
   })();
 
   return reloginPromise;
+}
+
+export interface UploadOptions {
+  url: string;
+  filePath: string;
+  name?: string;
+  timeout?: number;
+}
+
+/** multipart 上传并解包 Result；401 静默重登后重试一次；不设 Content-Type 交由边界自动生成 */
+export async function uploadFileJson<T>(options: UploadOptions, retried = false): Promise<T> {
+  const token = tokenStorage.getToken();
+  let response: UniApp.UploadFileSuccessCallbackResult;
+
+  try {
+    response = await new Promise<UniApp.UploadFileSuccessCallbackResult>((resolve, reject) => {
+      uni.uploadFile({
+        url: baseUrl + options.url,
+        filePath: options.filePath,
+        name: options.name ?? 'file',
+        timeout: options.timeout ?? 30000,
+        header: { ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+        success: resolve,
+        fail: reject,
+      });
+    });
+  } catch (error) {
+    const errMsg = (error as { errMsg?: string })?.errMsg ?? '';
+    throw new ApiError(
+      500,
+      /timeout/i.test(errMsg) ? '请求超时，请稍后重试' : '网络连接失败，请检查网络后重试',
+    );
+  }
+
+  const raw =
+    typeof response.data === 'string' ? response.data : JSON.stringify(response.data ?? '');
+  let payload: Result<T> | null = null;
+  if (raw.trim()) {
+    try {
+      payload = jsonBig.parse(raw) as Result<T>;
+    } catch {
+      payload = null;
+    }
+  }
+
+  const status = response.statusCode;
+  if (status === 401) {
+    if (!retried) {
+      const renewed = await silentRelogin();
+      if (renewed) {
+        return uploadFileJson<T>(options, true);
+      }
+    }
+    tokenStorage.clear();
+    throw new ApiError(401, payload?.msg || '登录信息已失效，请重新登录');
+  }
+
+  if (status < 200 || status >= 300 || !payload) {
+    throw new ApiError(status || 500, payload?.msg || '网络请求失败');
+  }
+
+  if (payload.code !== 200) {
+    throw new ApiError(payload.code, payload.msg);
+  }
+
+  return payload.data;
 }

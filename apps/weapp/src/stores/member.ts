@@ -60,6 +60,13 @@ export const useMemberStore = defineStore('member', {
       tokenStorage.clear();
       this.loginError = '';
     },
+    /** 改昵称成功后同步会话昵称，保持头部带与资料一致 */
+    syncNickname(nickname: string) {
+      const session = tokenStorage.get();
+      if (session) {
+        tokenStorage.set({ ...session, nickname });
+      }
+    },
     /** 启动/回页时：会话过期则静默重登，失败才回 guest；从未登录不打扰 */
     async refreshSession() {
       const session = tokenStorage.get();
