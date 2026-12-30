@@ -6,7 +6,6 @@ import EzwIconCell from '@/components/EzwIconCell.vue';
 import EzwRow from '@/components/EzwRow.vue';
 import { memberApi } from '@/api/member';
 import { useMemberStore } from '@/stores/member';
-import type { AppMemberProfileVO } from '@/types/api';
 import { validateNickname } from '@/utils/nickname';
 import { formatGmt8 } from '@/utils/time';
 
@@ -14,9 +13,8 @@ const member = useMemberStore();
 const loggedIn = computed(() => member.isAuthenticated);
 const expiresText = computed(() => (member.session ? formatGmt8(member.session.expiresAt) : ''));
 
-const profile = ref<AppMemberProfileVO | null>(null);
 const actionBusy = ref(false);
-const displayNickname = computed(() => profile.value?.nickname ?? member.session?.nickname ?? '');
+const displayNickname = computed(() => member.profile?.nickname ?? member.session?.nickname ?? '');
 
 onShow(async () => {
   await member.refreshSession();
@@ -24,12 +22,8 @@ onShow(async () => {
 });
 
 async function loadProfile() {
-  if (!member.isAuthenticated) {
-    profile.value = null;
-    return;
-  }
   try {
-    profile.value = await memberApi.profile();
+    await member.loadProfile();
   } catch (error) {
     uni.showToast({
       title: error instanceof Error ? error.message : '资料加载失败',
@@ -168,9 +162,9 @@ async function onLogout() {
       <view class="member-head">
         <view class="member-avatar">
           <image
-            v-if="profile?.avatarKey"
+            v-if="loggedIn && member.profile?.avatarKey"
             class="member-avatar-img"
-            :src="profile.avatarKey"
+            :src="member.profile?.avatarKey ?? ''"
             mode="aspectFill"
           />
           <image
