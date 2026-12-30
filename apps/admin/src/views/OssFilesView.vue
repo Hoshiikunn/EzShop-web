@@ -69,6 +69,7 @@ const pagination = reactive({
 const filters = reactive({
   scene: '',
   status: undefined as OssFileStatus | undefined,
+  uploaderType: undefined as OssUploaderType | undefined,
   creator: '',
   objectKey: '',
   createTimeRange: null as [string, string] | null,
@@ -77,6 +78,11 @@ const filters = reactive({
 const statusOptions = [
   { value: 1, label: '已使用', tag: 'success' },
   { value: 2, label: '待清理', tag: 'danger' },
+] as const;
+
+const uploaderOptions = [
+  { value: 1, label: '后台' },
+  { value: 2, label: '会员' },
 ] as const;
 
 function statusLabel(status?: OssFileStatus | null): string {
@@ -129,6 +135,12 @@ function buildParams(): OssFilePageQuery {
     params.creator = filters.creator.trim();
   }
 
+  const uploaderType = normalizeOptionalUploaderType(filters.uploaderType);
+
+  if (uploaderType !== undefined) {
+    params.uploaderType = uploaderType;
+  }
+
   if (filters.objectKey.trim()) {
     params.objectKey = filters.objectKey.trim();
   }
@@ -168,6 +180,7 @@ async function searchFiles() {
 async function resetFilters() {
   filters.scene = '';
   filters.status = undefined;
+  filters.uploaderType = undefined;
   filters.creator = '';
   filters.objectKey = '';
   filters.createTimeRange = null;
@@ -297,6 +310,12 @@ async function openPreview(row: OssFilePageItem) {
   }
 }
 
+function normalizeOptionalUploaderType(
+  value: OssUploaderType | undefined,
+): OssUploaderType | undefined {
+  return value === 1 || value === 2 ? value : undefined;
+}
+
 onMounted(() => {
   void loadFiles();
 });
@@ -320,6 +339,22 @@ onMounted(() => {
           <el-select v-model="filters.status" placeholder="全部" clearable class="filter-select">
             <el-option
               v-for="option in statusOptions"
+              :key="option.value"
+              :label="option.label"
+              :value="option.value"
+            />
+          </el-select>
+        </el-form-item>
+
+        <el-form-item label="上传者类型">
+          <el-select
+            v-model="filters.uploaderType"
+            placeholder="全部"
+            clearable
+            class="filter-select"
+          >
+            <el-option
+              v-for="option in uploaderOptions"
               :key="option.value"
               :label="option.label"
               :value="option.value"
