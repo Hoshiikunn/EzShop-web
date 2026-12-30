@@ -7,6 +7,7 @@ import EzwSearch from '@/components/EzwSearch.vue';
 import { useMemberStore } from '@/stores/member';
 
 const member = useMemberStore();
+const appVersion = __APP_VERSION__;
 const loggedIn = computed(() => member.isAuthenticated);
 
 onShow(() => {
@@ -55,7 +56,7 @@ function goProfile() {
       </view>
     </view>
 
-    <text class="ezw-sub foot">EzShop 个人练手项目 · 演示环境</text>
+    <text class="ezw-sub foot">EzShop 个人练手项目 · 演示环境 · v{{ appVersion }}</text>
   </view>
 </template>
 
