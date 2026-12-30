@@ -1,7 +1,16 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { flushPromises, mount } from '@vue/test-utils';
 import { createPinia, setActivePinia } from 'pinia';
-import ElementPlus, { ElDrawer, ElMessage, ElOption, ElSelect, ElTable, ElTag } from 'element-plus';
+import ElementPlus, {
+  ElDrawer,
+  ElFormItem,
+  ElInput,
+  ElMessage,
+  ElOption,
+  ElSelect,
+  ElTable,
+  ElTag,
+} from 'element-plus';
 import { usePermissionStore } from '@/stores/permissions';
 import type { OssFilePageItem, OssFileStatus } from '@/types/api';
 
@@ -232,6 +241,83 @@ describe('OSS 文件记录页面', () => {
       await flushPromises();
 
       expect(pageMock).toHaveBeenLastCalledWith(expect.objectContaining({ status: 1, current: 1 }));
+    });
+  });
+
+  describe('上传者类型筛选', () => {
+    async function selectUploaderType(
+      wrapper: Awaited<ReturnType<typeof mountView>>,
+      label: string,
+    ) {
+      const select = wrapper.findAllComponents(ElSelect)[1];
+      await select.trigger('click');
+      await flushPromises();
+      const option = select
+        .findAllComponents(ElOption)
+        .find((item) => item.props('label') === label);
+      await option?.trigger('click');
+      await flushPromises();
+    }
+
+    async function setCreator(wrapper: Awaited<ReturnType<typeof mountView>>, value: string) {
+      const item = wrapper
+        .findAllComponents(ElFormItem)
+        .find((formItem) => formItem.props('label') === '上传人 ID');
+      await item?.findComponent(ElInput).setValue(value);
+    }
+
+    // Given 后端 #249 支持 uploaderType 与 creator 组合消歧
+    // When 选会员并填上传人 ID 后查询
+    // Then 分页请求携带 uploaderType=2 与 creator
+    it('类型与上传人 ID 组合传参消歧', async () => {
+      const wrapper = await mountView();
+      await flushPromises();
+
+      await selectUploaderType(wrapper, '会员');
+      await setCreator(wrapper, '777');
+      await wrapper.find('form').trigger('submit');
+      await flushPromises();
+
+      expect(pageMock).toHaveBeenLastCalledWith(
+        expect.objectContaining({ uploaderType: 2, creator: '777', current: 1 }),
+      );
+    });
+
+    // Given 类型保持全部
+    // When 查询
+    // Then 不传 uploaderType 保持兼容
+    it('选全部不传 uploaderType', async () => {
+      const wrapper = await mountView();
+      await flushPromises();
+
+      await wrapper.find('form').trigger('submit');
+      await flushPromises();
+
+      const arg = pageMock.mock.calls.at(-1)?.[0];
+      expect(arg).not.toHaveProperty('uploaderType');
+    });
+
+    // Given 已选类型并填 ID
+    // When 点击重置
+    // Then 类型与 ID 均清空且不传
+    it('重置清空类型与上传人 ID', async () => {
+      const wrapper = await mountView();
+      await flushPromises();
+
+      await selectUploaderType(wrapper, '会员');
+      await setCreator(wrapper, '777');
+      await wrapper.find('form').trigger('submit');
+      await flushPromises();
+
+      const resetButton = wrapper
+        .findAll('button')
+        .find((button) => button.text().includes('重置'));
+      await resetButton?.trigger('click');
+      await flushPromises();
+
+      const arg = pageMock.mock.calls.at(-1)?.[0];
+      expect(arg).not.toHaveProperty('uploaderType');
+      expect(arg).not.toHaveProperty('creator');
     });
   });
 

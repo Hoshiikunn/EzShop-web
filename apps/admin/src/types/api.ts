@@ -370,6 +370,8 @@ export interface OssFilePageQuery {
   scene?: string;
   status?: OssFileStatus;
   creator?: string;
+  /** 与 creator 组合消歧（后台 userId / 会员 memberId 碰撞），选全部不传 */
+  uploaderType?: OssUploaderType;
   objectKey?: string;
   createTimeBegin?: string;
   createTimeEnd?: string;
