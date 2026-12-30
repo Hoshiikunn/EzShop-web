@@ -7,6 +7,7 @@ import EzwRow from '@/components/EzwRow.vue';
 import { memberApi } from '@/api/member';
 import { useMemberStore } from '@/stores/member';
 import type { AppMemberProfileVO } from '@/types/api';
+import { validateNickname } from '@/utils/nickname';
 import { formatGmt8 } from '@/utils/time';
 
 const member = useMemberStore();
@@ -61,12 +62,9 @@ async function editNickname() {
   }
 
   const next = (answered.content ?? '').trim();
-  if (!next) {
-    toast('新昵称为必填项');
-    return;
-  }
-  if (next.length > 50) {
-    toast('昵称不能超过 50 字');
+  const invalid = validateNickname(next);
+  if (invalid) {
+    toast(invalid);
     return;
   }
   if (next === current) {

@@ -29,5 +29,5 @@ H5 调试：`npm run dev --workspace @ezshop/weapp`（5174 端口，`/app` 同�
 
 - 契约镜像 admin：`Result{code,msg,data}` 解包、业务 msg 直显、雪花 ID 走 json-bigint 保字符串、时间串 GMT+8 显式换算。
 - 会话存 `ezshop.weapp.session`（token/expiresAt/memberId/nickname），storage 为唯一事实源；401 与启动过期走静默重登（并发只登一次、原请求重试一次），重登失败才清会话回 guest。
-- 会员资料 `/app/member/profile`：GET 资料（头像现签 URL、null 回退占位）、PUT /nickname（必填≤50）、POST /avatar（multipart `file`、2MB jpg/jpeg/png）；上传走 `uploadFileJson`（401 静默重登重试一次）。
+- 会员资料 `/app/profile`（后端 #248 自 /app/member/profile 迁移）：GET 资料（头像现签 URL、null 回退占位）、PUT /nickname（#251 宽松口径：仅拒控制字符/零宽空格/BOM，trim 后码点≤30）、POST /avatar（multipart `file`、2MB jpg/jpeg/png）；上传走 `uploadFileJson`（401 静默重登重试一次）。
 - 小程序 AppID 见 `src/manifest.json`；`urlCheck: false` 仅开发期直连本地后端。
