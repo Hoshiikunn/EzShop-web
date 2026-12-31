@@ -12,6 +12,7 @@ const authStore = useAuthStore();
 const loginForm = reactive({
   username: '',
   password: '',
+  captchaToken: '',
 });
 
 const formRef = ref<HTMLFormElement | null>(null);

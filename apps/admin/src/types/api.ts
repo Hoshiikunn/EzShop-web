@@ -7,11 +7,61 @@ export interface Result<T> {
 export interface LoginPayload {
   username: string;
   password: string;
+  captchaToken: string;
 }
 
 export interface LoginToken {
   token: string;
   expiresAt: string;
+}
+
+/** 后台拼图验证码生成 VO（镜像后端 Tianai ImageCaptchaVO；backgroundImage/templateImage 为带 data: 前缀的 Base64） */
+export interface CaptchaChallenge {
+  id: string;
+  type: string;
+  backgroundImage: string;
+  templateImage: string;
+  backgroundImageTag?: string | null;
+  templateImageTag?: string | null;
+  backgroundImageWidth: number;
+  backgroundImageHeight: number;
+  templateImageWidth: number;
+  templateImageHeight: number;
+  data?: unknown;
+}
+
+/** 滑块校验通过后发放的一次性登录令牌（绑客户端 IP，后端 Redis TTL 2 分钟） */
+export interface CaptchaTokenInfo {
+  token: string;
+}
+
+export type CaptchaTrackType = 'DOWN' | 'MOVE' | 'UP';
+
+export interface CaptchaTrackPoint {
+  /** 原图像素坐标系下的位移 x（后端校验 (last.x - first.x) / bgImageWidth） */
+  x: number;
+  y: number;
+  /** 距 startTime 的毫秒偏移 */
+  t: number;
+  type: CaptchaTrackType;
+}
+
+/** 镜像 Tianai ImageCaptchaTrack（captcha/check 入参 data） */
+export interface CaptchaTrackData {
+  bgImageWidth: number;
+  bgImageHeight: number;
+  templateImageWidth: number;
+  templateImageHeight: number;
+  startTime: number;
+  stopTime: number;
+  left: number;
+  top: number;
+  trackList: CaptchaTrackPoint[];
+}
+
+export interface CaptchaCheckPayload {
+  id: string;
+  data: CaptchaTrackData;
 }
 
 export interface Page<T> {

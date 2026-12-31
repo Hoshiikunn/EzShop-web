@@ -1,5 +1,12 @@
 import { requestJson } from '@/api/client';
-import type { LoginPayload, LoginToken, MenuTreeNode } from '@/types/api';
+import type {
+  CaptchaChallenge,
+  CaptchaCheckPayload,
+  CaptchaTokenInfo,
+  LoginPayload,
+  LoginToken,
+  MenuTreeNode,
+} from '@/types/api';
 
 export const authApi = {
   login(payload: LoginPayload) {
@@ -19,6 +26,23 @@ export const authApi = {
     return requestJson<MenuTreeNode[]>({
       url: '/admin/auth/nav',
       method: 'get',
+    });
+  },
+};
+
+/** 后台拼图滑块验证码（公开接口，Shiro anon；后端 Tianai-Captcha） */
+export const captchaApi = {
+  generate() {
+    return requestJson<CaptchaChallenge>({
+      url: '/admin/auth/captcha/generate',
+      method: 'post',
+    });
+  },
+  check(payload: CaptchaCheckPayload) {
+    return requestJson<CaptchaTokenInfo>({
+      url: '/admin/auth/captcha/check',
+      method: 'post',
+      data: payload,
     });
   },
 };
