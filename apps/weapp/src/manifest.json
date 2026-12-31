@@ -2,8 +2,8 @@
   "name": "EzShop",
   "appid": "",
   "description": "EzShop 简易商店顾客端",
-  "versionName": "0.3.0-dev",
-  "versionCode": "300",
+  "versionName": "0.3.1-dev",
+  "versionCode": "301",
   "transformPx": false,
   "mp-weixin": {
     "appid": "wx7b66b43c6e158a75",

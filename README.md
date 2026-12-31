@@ -6,7 +6,7 @@ EzShop [https://github.com/Hoshiikunn/EzShop](https://github.com/Hoshiikunn/EzSh
 
 ## 版本与计划
 
-- 前端版本跟随后端 `EzShop`，当前 `v0.3.0-dev`；新功能计划跟随后端规划展开，不提前锁定未确定的契约。
+- 前端版本跟随后端 `EzShop`，当前 `v0.3.1-dev`；新功能计划跟随后端规划展开，不提前锁定未确定的契约。
 - 已闭环能力：云 OSS（配置管理、头像上传、文件记录治理）、深色模式、xxl-job 控制台外链入口；各版本细节见 GitHub releases。
 - 前台微信小程序 `apps/weapp` 为预留目录，待前台后端接口确定后初始化。
 
