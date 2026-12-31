@@ -21,7 +21,11 @@ describe('auth store', () => {
   it('persists a successful login', async () => {
     const store = useAuthStore();
 
-    await store.login({ username: 'admin', password: 'password' });
+    await store.login({
+      username: 'admin',
+      password: 'password',
+      captchaToken: 'captcha-token-1',
+    });
 
     expect(store.isAuthenticated).toBe(true);
     expect(localStorage.getItem('ezshop.admin.token')).toBe('new-token');
@@ -30,7 +34,11 @@ describe('auth store', () => {
   it('clears the session after logout even when the API fails', async () => {
     const store = useAuthStore();
 
-    await store.login({ username: 'admin', password: 'password' });
+    await store.login({
+      username: 'admin',
+      password: 'password',
+      captchaToken: 'captcha-token-1',
+    });
     await store.logout();
 
     expect(store.isAuthenticated).toBe(false);

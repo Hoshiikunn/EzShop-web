@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { reactive, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
+import { ElMessage } from 'element-plus';
 import { Eye, EyeOff, LockKeyhole, UserRound } from '@lucide/vue';
 import LoginShowcase from '@/components/LoginShowcase.vue';
+import SliderCaptchaDialog from '@/components/SliderCaptchaDialog.vue';
 import { useAuthStore } from '@/stores/auth';
 
 const router = useRouter();
@@ -12,15 +14,17 @@ const authStore = useAuthStore();
 const loginForm = reactive({
   username: '',
   password: '',
+  captchaToken: '',
 });
 
 const formRef = ref<HTMLFormElement | null>(null);
 const loading = ref(false);
 const errorMessage = ref('');
 const showPassword = ref(false);
+const captchaVisible = ref(false);
 
-async function handleLogin() {
-  if (!formRef.value || loading.value) {
+function handleLogin() {
+  if (!formRef.value || loading.value || captchaVisible.value) {
     return;
   }
 
@@ -28,6 +32,18 @@ async function handleLogin() {
     return;
   }
 
+  errorMessage.value = '';
+  loginForm.captchaToken = '';
+  captchaVisible.value = true;
+}
+
+async function onCaptchaVerified(token: string) {
+  if (loading.value) {
+    return;
+  }
+
+  loginForm.captchaToken = token;
+  captchaVisible.value = false;
   loading.value = true;
   errorMessage.value = '';
 
@@ -35,8 +51,11 @@ async function handleLogin() {
     await authStore.login({ ...loginForm });
     const redirect = route.query.redirect;
     await router.replace(typeof redirect === 'string' ? redirect : '/dashboard');
+    ElMessage.success('登录成功');
   } catch (error) {
     errorMessage.value = error instanceof Error ? error.message : '登录失败';
+    // captchaToken 已被后端消费，下一次登录前必须重新滑块换票
+    loginForm.captchaToken = '';
   } finally {
     loading.value = false;
   }
@@ -123,6 +142,8 @@ async function handleLogin() {
         <p class="trust">JWT 会话 · 按钮级权限 · 操作日志</p>
       </form>
     </section>
+
+    <SliderCaptchaDialog v-model="captchaVisible" @verified="onCaptchaVerified" />
   </main>
 </template>
 
