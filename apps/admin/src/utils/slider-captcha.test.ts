@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
   buildCaptchaTrackData,
+  maxSliderPieceOffset,
   pieceOffsetFromHandle,
   screenOffsetToImagePx,
+  sliderVerifyMaxProgress,
 } from '@/utils/slider-captcha';
 
 const image = {
@@ -33,6 +35,24 @@ describe('slider-captcha geometry', () => {
     expect(screenOffsetToImagePx(-10, 360, 720)).toBe(0);
     expect(screenOffsetToImagePx(500, 360, 720)).toBe(720);
     expect(screenOffsetToImagePx(90, 0, 720)).toBe(0);
+  });
+
+  it('最右缺口受生成器右边界保护，拖到最右不再越过真实可达缺口', () => {
+    // Tianai 默认底图 600、模板 110；生成上界不含 480，实际最大缺口左缘为 479
+    expect(maxSliderPieceOffset(600, 110)).toBe(479);
+    expect(maxSliderPieceOffset(0, 110)).toBe(0);
+    expect(maxSliderPieceOffset(100, 120)).toBe(0);
+  });
+
+  it('满行程进度保留超过默认容差的右边界过冲，保证拖到最右必然失败', () => {
+    const maxProgress = sliderVerifyMaxProgress(600, 110);
+    const maxOffset = maxSliderPieceOffset(600, 110);
+    const fullDragOffset = maxOffset / maxProgress;
+
+    expect(maxProgress).toBeCloseTo(479 / 492, 10);
+    expect(fullDragOffset).toBe(492);
+    expect(fullDragOffset - maxOffset).toBe(13);
+    expect(fullDragOffset - maxOffset).toBeGreaterThan(600 * 0.02);
   });
 });
 

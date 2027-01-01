@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { flushPromises, mount, type VueWrapper } from '@vue/test-utils';
 import { createPinia, setActivePinia } from 'pinia';
+import { ApiError } from '@/api/client';
 import type { CaptchaChallenge } from '@/types/api';
 
 const {
@@ -196,6 +197,26 @@ describe('LoginView slider captcha flow', () => {
     expect(authLoginMock).toHaveBeenCalledTimes(2);
     expect(authLoginMock.mock.calls[1][0].captchaToken).toBe('cap-token-fresh');
     expect(routerReplaceMock).toHaveBeenCalledWith('/dashboard');
+  });
+
+  it('登录阶段安全验证失败时回弹滑块、直显 msg 并自动换新图', async () => {
+    generateMock
+      .mockReset()
+      .mockResolvedValueOnce(challenge)
+      .mockResolvedValueOnce({ ...challenge, id: 'SLIDER_login_retry' });
+    checkMock.mockResolvedValueOnce({ token: 'cap-token-login-fail' });
+    authLoginMock.mockRejectedValueOnce(new ApiError(101006, '安全验证失败，请重新验证'));
+
+    const wrapper = await mountLoginView();
+    await fillCredentials(wrapper);
+    await wrapper.find('form.login-form').trigger('submit');
+    await dragDialogHandle(wrapper);
+
+    expect(authLoginMock).toHaveBeenCalledTimes(1);
+    expect(wrapper.find('.captcha-dialog').exists()).toBe(true);
+    expect(generateMock).toHaveBeenCalledTimes(2);
+    expect(wrapper.find('.captcha-status').text()).toBe('安全验证失败，请重新验证');
+    expect(wrapper.find('.form-error').exists()).toBe(false);
   });
 
   it('表单原生校验不通过时不打开滑块、不请求验证码', async () => {

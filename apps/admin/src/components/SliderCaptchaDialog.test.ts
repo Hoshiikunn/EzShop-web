@@ -97,7 +97,7 @@ describe('SliderCaptchaDialog', () => {
     const wrapper = await mountOpenDialog();
 
     // 无布局环境 stageWidth 兜底 320、handleTravel = 320 - 40 = 280；
-    // 拖动手柄 140px 即 progress=0.5，拼图位移 = 0.5 * (600 - 110) = 245 原图像素
+    // 拖动手柄 140px 即 progress=0.5；按最大缺口进度映射后位移为 246 原图像素
     await dragHandle(wrapper, 140);
 
     expect(checkMock).toHaveBeenCalledTimes(1);
@@ -109,10 +109,21 @@ describe('SliderCaptchaDialog', () => {
 
     const list = payload.data.trackList;
     expect(list[0].x).toBe(0);
-    expect(list[list.length - 1].x).toBeCloseTo(245, 5);
-    expect(payload.data.left).toBe(245);
+    expect(list[list.length - 1].x).toBeCloseTo(246, 5);
+    expect(payload.data.left).toBe(246);
 
     expect(wrapper.emitted('verified')).toEqual([['token-ok-1']]);
+  });
+
+  it('拖到最右提交超过右边界容差的过冲位置', async () => {
+    checkMock.mockResolvedValue({ token: 'token-right' });
+    const wrapper = await mountOpenDialog();
+
+    await dragHandle(wrapper, 999);
+
+    const list = checkMock.mock.calls[0][0].data.trackList;
+    expect(list[list.length - 1].x).toBeCloseTo(492, 5);
+    expect(wrapper.emitted('verified')).toEqual([['token-right']]);
   });
 
   it('零位移松手不调用 check，避免空耗一次性 challenge', async () => {
@@ -122,6 +133,29 @@ describe('SliderCaptchaDialog', () => {
 
     expect(checkMock).not.toHaveBeenCalled();
     expect(wrapper.emitted('verified')).toBeUndefined();
+  });
+
+  it('拖拽滑块后在弹窗外松开不触发遮罩关闭', async () => {
+    const wrapper = await mountOpenDialog();
+    const handle = wrapper.find('.slider-handle');
+
+    handle.element.dispatchEvent(pointer('pointerdown', 100));
+    window.dispatchEvent(pointer('pointermove', 500));
+    window.dispatchEvent(pointer('pointerup', 500));
+
+    // 浏览器在按下/松开目标不同时会向共同祖先派发 click；这里模拟其命中遮罩。
+    await wrapper.find('.captcha-overlay').trigger('click');
+
+    expect(wrapper.emitted('update:modelValue')).toBeUndefined();
+    expect(wrapper.find('.captcha-dialog').exists()).toBe(true);
+  });
+
+  it('直接按下遮罩时请求关闭弹窗', async () => {
+    const wrapper = await mountOpenDialog();
+
+    await wrapper.find('.captcha-overlay').trigger('pointerdown');
+
+    expect(wrapper.emitted('update:modelValue')?.at(-1)).toEqual([false]);
   });
 
   it('check 失败（challenge id 已被消费）显示后端 msg 并自动拉新图、手柄归零且不复用旧 id', async () => {

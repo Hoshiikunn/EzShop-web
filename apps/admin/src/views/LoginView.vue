@@ -5,6 +5,7 @@ import { ElMessage } from 'element-plus';
 import { Eye, EyeOff, LockKeyhole, UserRound } from '@lucide/vue';
 import LoginShowcase from '@/components/LoginShowcase.vue';
 import SliderCaptchaDialog from '@/components/SliderCaptchaDialog.vue';
+import { ApiError } from '@/api/client';
 import { useAuthStore } from '@/stores/auth';
 
 const router = useRouter();
@@ -22,6 +23,7 @@ const loading = ref(false);
 const errorMessage = ref('');
 const showPassword = ref(false);
 const captchaVisible = ref(false);
+const captchaError = ref('');
 
 function handleLogin() {
   if (!formRef.value || loading.value || captchaVisible.value) {
@@ -34,6 +36,7 @@ function handleLogin() {
 
   errorMessage.value = '';
   loginForm.captchaToken = '';
+  captchaError.value = '';
   captchaVisible.value = true;
 }
 
@@ -43,6 +46,7 @@ async function onCaptchaVerified(token: string) {
   }
 
   loginForm.captchaToken = token;
+  captchaError.value = '';
   captchaVisible.value = false;
   loading.value = true;
   errorMessage.value = '';
@@ -53,6 +57,12 @@ async function onCaptchaVerified(token: string) {
     await router.replace(typeof redirect === 'string' ? redirect : '/dashboard');
     ElMessage.success('登录成功');
   } catch (error) {
+    if (error instanceof ApiError && error.code === 101006) {
+      // 令牌在登录阶段校验失败后已被消费，回弹滑块显示 msg 并换新图
+      captchaError.value = error.message;
+      captchaVisible.value = true;
+      return;
+    }
     errorMessage.value = error instanceof Error ? error.message : '登录失败';
     // captchaToken 已被后端消费，下一次登录前必须重新滑块换票
     loginForm.captchaToken = '';
@@ -143,7 +153,11 @@ async function onCaptchaVerified(token: string) {
       </form>
     </section>
 
-    <SliderCaptchaDialog v-model="captchaVisible" @verified="onCaptchaVerified" />
+    <SliderCaptchaDialog
+      v-model="captchaVisible"
+      :login-error="captchaError"
+      @verified="onCaptchaVerified"
+    />
   </main>
 </template>
 

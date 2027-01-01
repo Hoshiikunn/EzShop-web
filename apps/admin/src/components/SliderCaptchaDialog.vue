@@ -5,7 +5,8 @@ import { captchaApi } from '@/api/auth';
 import type { CaptchaChallenge } from '@/types/api';
 import {
   buildCaptchaTrackData,
-  pieceOffsetFromHandle,
+  maxSliderPieceOffset,
+  sliderVerifyMaxProgress,
   screenOffsetToImagePx,
   type DragSample,
 } from '@/utils/slider-captcha';
@@ -18,6 +19,8 @@ const KEYBOARD_STEP_PX = 8;
 
 const props = defineProps<{
   modelValue: boolean;
+  /** 登录阶段安全验证失败时回传给弹窗，重新打开后先展示并换新图 */
+  loginError?: string;
 }>();
 
 const emit = defineEmits<{
@@ -60,9 +63,31 @@ const pieceWidthPercent = computed(() => {
   }
   return (item.templateImageWidth / item.backgroundImageWidth) * 100;
 });
+const verifyMaxProgress = computed(() => {
+  const item = challenge.value;
+  if (!item || item.backgroundImageWidth <= 0) {
+    return 0.95;
+  }
+  return sliderVerifyMaxProgress(item.backgroundImageWidth, item.templateImageWidth);
+});
+/** 滑块进度映射：verifyMaxProgress 对齐最大可达缺口，满行程保留明确的右边界过冲。 */
+const mappedProgress = computed(() =>
+  verifyMaxProgress.value > 0 ? progress.value / verifyMaxProgress.value : 0,
+);
+const pieceMaxTravelPercent = computed(() => {
+  const item = challenge.value;
+  if (!item || item.backgroundImageWidth <= 0) {
+    return 0;
+  }
+  return (
+    (maxSliderPieceOffset(item.backgroundImageWidth, item.templateImageWidth) /
+      item.backgroundImageWidth) *
+    100
+  );
+});
 const pieceStyle = computed(() => ({
   width: `${pieceWidthPercent.value}%`,
-  left: `calc((100% - ${pieceWidthPercent.value}%) * ${progress.value})`,
+  left: `calc(${pieceMaxTravelPercent.value}% * ${mappedProgress.value})`,
   top: '0px',
 }));
 const handleStyle = computed(() => ({
@@ -87,15 +112,11 @@ function currentImageOffset(): number {
     return 0;
   }
   const stageWidth = currentStageWidth();
-  const handleTravel = Math.max(1, stageWidth - HANDLE_WIDTH);
-  const handleLeftPx = progress.value * handleTravel;
-  const pieceScreenWidth = (item.templateImageWidth / item.backgroundImageWidth) * stageWidth;
-  const pieceScreenOffset = pieceOffsetFromHandle(
-    handleLeftPx,
-    HANDLE_WIDTH,
-    stageWidth,
-    pieceScreenWidth,
-  );
+  const maxPieceScreenOffset =
+    (maxSliderPieceOffset(item.backgroundImageWidth, item.templateImageWidth) /
+      item.backgroundImageWidth) *
+    stageWidth;
+  const pieceScreenOffset = maxPieceScreenOffset * mappedProgress.value;
   return screenOffsetToImagePx(pieceScreenOffset, stageWidth, item.backgroundImageWidth);
 }
 
@@ -131,7 +152,7 @@ async function loadChallenge(clearHint = true) {
   clockStarted = false;
   samples = [];
   if (clearHint) {
-    hintMessage.value = '';
+    hintMessage.value = props.loginError ?? '';
   }
 
   try {
@@ -310,7 +331,8 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div v-if="modelValue" class="captcha-overlay" @click.self="closeDialog">
+  <!-- 拖拽可能在弹窗外松开；只有按下时命中的是遮罩才允许关闭。 -->
+  <div v-if="modelValue" class="captcha-overlay" @pointerdown.self="closeDialog">
     <section
       class="captcha-dialog"
       role="dialog"

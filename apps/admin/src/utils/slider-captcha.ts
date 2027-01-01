@@ -7,6 +7,13 @@ export interface DragSample {
   t: number;
 }
 
+/** Tianai 滑块生成器在最右缺口左侧保留的安全边界（上界不含，等效最大左缘为 bgWidth - pieceWidth - 11）。 */
+export const SLIDER_RIGHT_MARGIN_PX = 11;
+/** 与 Tianai 默认校验器一致的容差；前端用它预留“满行程必然失败”的右边界过冲。 */
+export const SLIDER_DEFAULT_TOLERANT = 0.02;
+/** 过冲额外保留 1px，避免浮点边界刚好落在容差内。 */
+export const SLIDER_RIGHT_GUARD_PX = 1;
+
 type CaptchaDimensions = Pick<
   CaptchaChallenge,
   'backgroundImageWidth' | 'backgroundImageHeight' | 'templateImageWidth' | 'templateImageHeight'
@@ -44,6 +51,29 @@ export function screenOffsetToImagePx(
     return 0;
   }
   return (clamp(screenOffset, 0, stageWidth) * bgImageWidth) / stageWidth;
+}
+
+/** 滑块能对齐的最大缺口左缘（原图像素），防止“拖到最右”越过真实可达缺口进入容差带。 */
+export function maxSliderPieceOffset(bgImageWidth: number, templateImageWidth: number): number {
+  const fullPieceTravel = bgImageWidth - templateImageWidth;
+  if (fullPieceTravel <= 0) {
+    return 0;
+  }
+  return Math.max(0, fullPieceTravel - SLIDER_RIGHT_MARGIN_PX);
+}
+
+/**
+ * 最大可达缺口对应的进度。满行程会在它之后继续过冲，
+ * 过冲量大于默认容差，保证拖到最右不会被后端判成右侧缺口。
+ */
+export function sliderVerifyMaxProgress(bgImageWidth: number, templateImageWidth: number): number {
+  const maxOffset = maxSliderPieceOffset(bgImageWidth, templateImageWidth);
+  if (maxOffset <= 0) {
+    return 0.95;
+  }
+
+  const guard = Math.ceil(bgImageWidth * SLIDER_DEFAULT_TOLERANT) + SLIDER_RIGHT_GUARD_PX;
+  return maxOffset / (maxOffset + guard);
 }
 
 /**
