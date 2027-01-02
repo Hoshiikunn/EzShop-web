@@ -3,6 +3,7 @@ import { nextTick, onBeforeUnmount, ref, watch } from 'vue';
 import Cropper from 'cropperjs';
 import 'cropperjs/dist/cropper.css';
 import { ElMessage } from 'element-plus';
+import { encodeAvatarCanvas } from '@/utils/avatar-image';
 
 const props = defineProps<{
   file: File | null;
@@ -75,19 +76,14 @@ function handleConfirm() {
     return;
   }
 
-  canvas.toBlob(
-    (blob) => {
-      if (!blob) {
-        ElMessage.error('头像编辑失败，请重试');
-        return;
-      }
-
+  void encodeAvatarCanvas(canvas)
+    .then((blob) => {
       emit('confirm', new File([blob], 'avatar.jpg', { type: 'image/jpeg' }));
       visible.value = false;
-    },
-    'image/jpeg',
-    0.92,
-  );
+    })
+    .catch(() => {
+      ElMessage.error('头像编辑失败，请重试');
+    });
 }
 
 watch(visible, (value) => {
