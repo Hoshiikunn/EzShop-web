@@ -6,7 +6,7 @@ EzShop [https://github.com/Hoshiikunn/EzShop](https://github.com/Hoshiikunn/EzSh
 
 ## 版本与计划
 
-- 前端版本跟随后端 `EzShop`，当前 `v0.3.1-dev`；新功能计划跟随后端规划展开，不提前锁定未确定的契约。
+- 前端版本跟随后端 `EzShop`，当前 `v0.3.2-dev`；新功能计划跟随后端规划展开，不提前锁定未确定的契约。
 - 已闭环能力：动态菜单与权限、云 OSS 治理、深色模式与外链菜单、仪表盘与在线会话、小程序登录与会员资料；各版本细节见 GitHub releases。
 - 前台微信小程序 `apps/weapp` 已启动：支持微信登录、静默续期与会员资料维护，商城交易等功能待后续接口契约展开。
 
