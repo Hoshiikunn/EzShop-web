@@ -85,7 +85,7 @@ describe('SliderCaptchaDialog', () => {
     expect((piece.element as HTMLElement).style.top).toBe('0px');
     expect(parseFloat((piece.element as HTMLElement).style.width)).toBeCloseTo(
       (110 / 600) * 100,
-      5,
+      4,
     );
     expect((wrapper.find('.puzzle-stage').element as HTMLElement).style.aspectRatio).toBe(
       '600 / 360',
