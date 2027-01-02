@@ -148,11 +148,6 @@ function handleAvatarChange(event: Event) {
     return;
   }
 
-  if (file.size > 2 * 1024 * 1024) {
-    ElMessage.warning('头像大小不能超过 2MB');
-    return;
-  }
-
   avatarEditingFile.value = file;
   avatarEditorVisible.value = true;
 }
